@@ -11,10 +11,12 @@ public class UserEntityConfig : IEntityTypeConfiguration<UserEntity>
         builder.Property(x => x.Id).ValueGeneratedNever();
 
         builder.Property(x => x.Name).IsRequired();
+        builder.Property(x => x.Email).IsRequired();
 
         builder.Property(x => x.Balance).IsRequired().HasPrecision(18, 2);
 
         builder.Property(x => x.APIkey).IsRequired();
+        builder.HasIndex(x => x.APIkey).IsUnique();
 
         builder
             .HasMany<StockInventoryEntity>(e => e.stockInventories)

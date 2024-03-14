@@ -31,7 +31,7 @@ namespace stock_exchange_api.Migrations
                     Name = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     Email = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     Balance = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: false),
-                    APIkey = table.Column<string>(type: "nvarchar(max)", nullable: false)
+                    APIkey = table.Column<string>(type: "nvarchar(450)", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -73,14 +73,13 @@ namespace stock_exchange_api.Migrations
                 name: "StockInventory",
                 columns: table => new
                 {
-                    Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    Count = table.Column<int>(type: "int", nullable: false),
                     UserId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    Ticker = table.Column<string>(type: "nvarchar(450)", nullable: false)
+                    Ticker = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    Count = table.Column<int>(type: "int", nullable: false)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_StockInventory", x => x.Id);
+                    table.PrimaryKey("PK_StockInventory", x => new { x.UserId, x.Ticker });
                     table.ForeignKey(
                         name: "FK_StockInventory_Stocks_Ticker",
                         column: x => x.Ticker,
@@ -92,7 +91,7 @@ namespace stock_exchange_api.Migrations
                         column: x => x.UserId,
                         principalTable: "Users",
                         principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
+                        onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
@@ -209,9 +208,10 @@ namespace stock_exchange_api.Migrations
                 column: "Ticker");
 
             migrationBuilder.CreateIndex(
-                name: "IX_StockInventory_UserId",
-                table: "StockInventory",
-                column: "UserId");
+                name: "IX_Users_APIkey",
+                table: "Users",
+                column: "APIkey",
+                unique: true);
         }
 
         /// <inheritdoc />

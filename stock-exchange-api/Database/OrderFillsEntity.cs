@@ -8,11 +8,10 @@ public class OrderFillsEntity
     public int Settled { get; set; }
     
     public Guid BuyOrderId { get; set; }
-    public OrderHistoryEntity BuyOrderHistory { get; set; }
-    public ActiveOrderEntity ActiveOrdersBuy { get; set; }
-
+    public OrderHistoryEntity BuyOrderHistory { get; set; } = new();
+    public ActiveOrderEntity ActiveOrdersBuy { get; set; } = new();
 
     public Guid SellOrderId { get; set; }
-    public OrderHistoryEntity SellOrderHistory { get; set; }
-    public ActiveOrderEntity ActiveOrdersSell { get; set; }
+    public OrderHistoryEntity SellOrderHistory { get; set; } = new();
+    public ActiveOrderEntity ActiveOrdersSell { get; set; } = new();
 }

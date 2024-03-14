@@ -21,9 +21,8 @@ public class OrderHistoryEntity
     public string Ticker { get; set; }
     public StockEntity Stock { get; set; }
 
-
-    public List<OrderFillsEntity> BuyFills { get; set; }
-    public List<OrderFillsEntity> SellFills { get; set; }
+    public List<OrderFillsEntity> BuyFills { get; set; } = new();
+    public List<OrderFillsEntity> SellFills { get; set; } = new();
 
     public ActiveOrderEntity? ActiveOrder { get; set; }
 }

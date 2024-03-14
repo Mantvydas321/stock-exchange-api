@@ -7,8 +7,7 @@ public class StockInventoryEntityConfig : IEntityTypeConfiguration<StockInventor
 {
     public void Configure(EntityTypeBuilder<StockInventoryEntity> builder)
     {
-        builder.HasKey(x => x.Id);
-        builder.Property(x => x.Id).ValueGeneratedNever();
+        builder.HasKey(a => new { a.UserId, a.Ticker });
 
         builder.Property(x => x.Count).IsRequired();
 

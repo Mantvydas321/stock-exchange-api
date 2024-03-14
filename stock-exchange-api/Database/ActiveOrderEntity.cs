@@ -19,8 +19,8 @@ public class ActiveOrderEntity
     public Guid UserId { get; set; }
     public UserEntity User { get; set; }
 
-    public List<OrderFillsEntity> BuyFills { get; set; }
-    public List<OrderFillsEntity> SellFills { get; set; }
+    public List<OrderFillsEntity> BuyFills { get; set; } = new();
+    public List<OrderFillsEntity> SellFills { get; set; }= new();
 
-    public OrderHistoryEntity OrderHistory { get; set; }
+    public OrderHistoryEntity OrderHistory { get; set; }= new();
 }

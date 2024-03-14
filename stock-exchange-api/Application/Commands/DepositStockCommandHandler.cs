@@ -33,10 +33,8 @@ public class DepositStockCommandHandler : IRequestHandler<DepositStockCommand>
         }
         else
         {
-            var stockId = Guid.NewGuid();
             var entity = new StockInventoryEntity
             {
-                Id = stockId,
                 Ticker = request.Ticker,
                 Count = request.Count,
                 UserId = user.Id,

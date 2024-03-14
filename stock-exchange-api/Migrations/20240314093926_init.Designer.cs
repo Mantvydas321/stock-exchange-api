@@ -12,7 +12,7 @@ using stock_exchange_api.Database;
 namespace stock_exchange_api.Migrations
 {
     [DbContext(typeof(DatabaseContext))]
-    [Migration("20240313092326_init")]
+    [Migration("20240314093926_init")]
     partial class init
     {
         /// <inheritdoc />
@@ -154,24 +154,18 @@ namespace stock_exchange_api.Migrations
 
             modelBuilder.Entity("stock_exchange_api.Database.StockInventoryEntity", b =>
                 {
-                    b.Property<Guid>("Id")
+                    b.Property<Guid>("UserId")
                         .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Ticker")
+                        .HasColumnType("nvarchar(450)");
 
                     b.Property<int>("Count")
                         .HasColumnType("int");
 
-                    b.Property<string>("Ticker")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(450)");
-
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.HasKey("Id");
+                    b.HasKey("UserId", "Ticker");
 
                     b.HasIndex("Ticker");
-
-                    b.HasIndex("UserId");
 
                     b.ToTable("StockInventory");
                 });
@@ -183,7 +177,7 @@ namespace stock_exchange_api.Migrations
 
                     b.Property<string>("APIkey")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("nvarchar(450)");
 
                     b.Property<decimal>("Balance")
                         .HasPrecision(18, 2)
@@ -198,6 +192,9 @@ namespace stock_exchange_api.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("APIkey")
+                        .IsUnique();
 
                     b.ToTable("Users");
                 });
@@ -294,7 +291,7 @@ namespace stock_exchange_api.Migrations
                     b.HasOne("stock_exchange_api.Database.UserEntity", "User")
                         .WithMany("stockInventories")
                         .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Restrict)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("Stock");
@@ -311,8 +308,7 @@ namespace stock_exchange_api.Migrations
 
             modelBuilder.Entity("stock_exchange_api.Database.OrderHistoryEntity", b =>
                 {
-                    b.Navigation("ActiveOrder")
-                        .IsRequired();
+                    b.Navigation("ActiveOrder");
 
                     b.Navigation("BuyFills");
 
