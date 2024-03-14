@@ -24,17 +24,17 @@ public class WithdrawStockCommandHandler : IRequestHandler<WithdrawStockCommand>
             throw new UserUnauthenticatedException();
         }
 
-        var stock = await _database.StockInventory.FindAsync(request.Ticker);
-        if (stock == null)
+        var stockInventory = await _database.StockInventory.FindAsync(request.Ticker);
+        if (stockInventory == null)
         {
             throw new StockItemNotFoundException(request.Ticker);
         }
 
-        if (stock.Count < request.Count)
+        if (stockInventory.Count < request.Count)
         {
             throw new InsufficientStockQuantityException();
         }
-        stock.Count -= request.Count;
+        stockInventory.Count -= request.Count;
 
         await _database.SaveChangesAsync(cancellationToken);
     }

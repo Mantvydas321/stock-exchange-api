@@ -6,21 +6,21 @@ using stock_exchange_api.Services;
 
 namespace stock_exchange_api.Application.Commands;
 
-public class CreateBuyOrderCommandHandler : IRequestHandler<CreateBuyOrderCommand>
+public class CreateOrderCommandHandler : IRequestHandler<CreateOrderCommand>
 {
     private readonly DatabaseContext _database;
     private readonly IUserService _userService;
 
-    public CreateBuyOrderCommandHandler(DatabaseContext database, IUserService userService)
+    public CreateOrderCommandHandler(DatabaseContext database, IUserService userService)
     {
         _database = database;
         _userService = userService;
     }
 
-    public async Task Handle(CreateBuyOrderCommand request, CancellationToken cancellationToken)
+    public async Task Handle(CreateOrderCommand request, CancellationToken cancellationToken)
     {
         var user = _userService.GetCurrentUserSession();
-        if (user == null)
+        if(user == null)
         {
             throw new UserUnauthenticatedException();
         }
@@ -32,7 +32,7 @@ public class CreateBuyOrderCommandHandler : IRequestHandler<CreateBuyOrderComman
             Expiration = request.Expiration,
             Ticker = request.Ticker,
             Status = OrderStatus.Unfilled,
-            OrderType = OrderType.Buy,
+            OrderType = request.OrderType,
             CreatedDate = DateTime.UtcNow,
             ModifiedDate = DateTime.UtcNow,
             UserId = user.Id,
@@ -46,7 +46,7 @@ public class CreateBuyOrderCommandHandler : IRequestHandler<CreateBuyOrderComman
             Expiration = request.Expiration,
             Ticker = request.Ticker,
             Status = OrderStatus.Unfilled,
-            OrderType = OrderType.Buy,
+            OrderType = request.OrderType,
             CreatedDate = DateTime.UtcNow,
             ModifiedDate = DateTime.UtcNow,
             UserId = user.Id,
