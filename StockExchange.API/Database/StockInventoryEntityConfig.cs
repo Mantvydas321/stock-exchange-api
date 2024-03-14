@@ -1,0 +1,27 @@
+﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+
+namespace StockExchange.API.Database;
+
+public class StockInventoryEntityConfig : IEntityTypeConfiguration<StockInventoryEntity>
+{
+    public void Configure(EntityTypeBuilder<StockInventoryEntity> builder)
+    {
+        builder.HasKey(a => new { a.UserId, a.Ticker });
+
+        builder.Property(x => x.Count).IsRequired();
+
+        builder
+            .HasOne<UserEntity>(e => e.User)
+            .WithMany(e => e.stockInventories)
+            .HasForeignKey(e => e.UserId)
+            .IsRequired();
+
+        builder
+            .HasOne<StockEntity>(e => e.Stock)
+            .WithMany(e => e.StockInventory)
+            .HasForeignKey(e => e.Ticker)
+            .OnDelete(DeleteBehavior.Restrict)
+            .IsRequired();
+    }
+}

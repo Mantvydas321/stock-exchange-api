@@ -1,0 +1,71 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.OpenApi.Models;
+using StockExchange.API.Application.Authentication;
+using StockExchange.API.Application.Constants;
+using StockExchange.API.Database;
+using StockExchange.API.Services;
+
+var builder = WebApplication.CreateBuilder(args);
+
+
+// Add database context
+builder.Services.AddDbContext<DatabaseContext>(options =>
+    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"))
+);
+
+// Add MediatR
+builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssemblyContaining<Program>());
+
+// Add services to the container.
+builder.Services.AddControllers();
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddTransient<IUserService, UserService>();
+
+// Add swagger
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen(opt =>
+{
+
+    opt.AddSecurityDefinition(SecurityScheme.ApiKey, new OpenApiSecurityScheme
+    {
+        Name = CustomHeaders.ApiKey,
+        In = ParameterLocation.Header,
+        Type = SecuritySchemeType.ApiKey,
+        Description = "Authorization by X-API-KEY inside request's header",
+        Scheme = SecurityScheme.ApiKey
+    });
+
+
+    opt.AddSecurityRequirement(new OpenApiSecurityRequirement
+    {
+        {
+            new OpenApiSecurityScheme
+            {
+                Reference = new OpenApiReference {
+                    Type = ReferenceType.SecurityScheme,
+                    Id = SecurityScheme.ApiKey
+                }
+            },
+            new List<string>() }
+    });
+});
+
+var app = builder.Build();
+
+// Migrate and seed database
+await DatabaseContextSeed.SeedAsync(app.Services);
+
+// Configure the HTTP request pipeline.
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
+
+app.UseMiddleware<ApiKeyMiddleware>();
+
+app.UseAuthorization();
+
+app.MapControllers();
+
+app.Run();
