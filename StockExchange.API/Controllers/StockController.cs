@@ -27,9 +27,8 @@ public class StockController : ControllerBase
         _logger = logger;
     }
 
-    // TODO: return StockData instead of StockEntity
     [HttpGet]
-    [ProducesResponseType(typeof(List<StockEntity>),(int)HttpStatusCode.OK)]
+    [ProducesResponseType(typeof(List<StockData>),(int)HttpStatusCode.OK)]
     [ProducesResponseType((int)HttpStatusCode.BadRequest)]
     public async Task<IActionResult> ListStocks([FromQuery] StocksQuery query)
     {
@@ -37,9 +36,8 @@ public class StockController : ControllerBase
         return Ok(stocks);
     }
     
-    // TODO: return StockData instead of StockEntity
     [HttpGet("{ticker}")]
-    [ProducesResponseType(typeof(StockEntity), (int)HttpStatusCode.OK)]
+    [ProducesResponseType(typeof(StockData), (int)HttpStatusCode.OK)]
     [ProducesResponseType((int)HttpStatusCode.BadRequest)]
     public async Task<IActionResult> GetStock(string ticker)
     {

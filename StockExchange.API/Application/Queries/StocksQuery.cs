@@ -6,7 +6,7 @@ using System.ComponentModel;
 
 namespace StockExchange.API.Application.Queries;
 
-public class StocksQuery : IRequest<List<StockEntity>>
+public class StocksQuery : IRequest<List<StockData>>
 {
     [DefaultValue(1)]
     [Range(1, int.MaxValue)]
