@@ -2,10 +2,13 @@
 
 public class OrderData
 {
-    public int Volume;
-    public decimal Price;
-    public DateTime Expiration;
-    public int Status;
-    public string Ticker;
-    public OrderType OrderType;
+    public Guid Id { get; set; }
+    public int Volume { get; set; }
+    public decimal Price { get; set; }
+    public DateTime Expiration { get; set; }
+    public string Ticker { get; set; }
+    public DateTime CreatedDate { get; set; }
+    public DateTime ModifiedDate { get; set; }
+    public OrderStatus Status { get; set; }
+    public OrderType OrderType { get; set; }
 }

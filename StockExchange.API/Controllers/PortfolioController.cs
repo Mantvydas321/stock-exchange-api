@@ -1,6 +1,8 @@
 ﻿using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using StockExchange.API.Application.Commands;
+using StockExchange.API.Application.Exceptions;
+using StockExchange.API.Application.Queries;
 using System.Net;
 
 namespace StockExchange.API.Controllers;
@@ -21,25 +23,56 @@ public class PortfolioController : ControllerBase
     [ProducesResponseType((int)HttpStatusCode.NoContent)]
     public async Task<IActionResult> GetPortfolio()
     {
-        // TODO implement
-        return Ok();
+        try
+        {
+            var portfolio = await _mediator.Send(new PortfolioQuery());
+            return Ok(portfolio);
+        }
+        catch(UserUnauthenticatedException)
+        {
+            return Forbid();
+        }
+
     }
 
     [HttpPut("deposit")]
     [ProducesResponseType((int)HttpStatusCode.Created)]
     [ProducesResponseType((int)HttpStatusCode.NoContent)]
-    public async Task<IActionResult> Deposit(DepositStockCommand command)
+    public async Task<IActionResult> Deposit(DepositPortfolioCommand command)
     {
-        await _mediator.Send(command);
-        return Created();
+        try
+        {
+            await _mediator.Send(command);
+            return Created();
+        }
+        catch(UserUnauthenticatedException)
+        {
+            return Forbid();
+        }
+
     }
 
     [HttpPut("withdraw")]
     [ProducesResponseType((int)HttpStatusCode.Created)]
     [ProducesResponseType((int)HttpStatusCode.NoContent)]
-    public async Task<IActionResult> Withdraw(WithdrawStockCommand command)
+    public async Task<IActionResult> Withdraw(WithdrawPortfolioCommand command)
     {
-        await _mediator.Send(command);
-        return Created();
+        try
+        {
+            await _mediator.Send(command);
+            return Created();
+        }
+        catch (UserUnauthenticatedException)
+        {
+            return Forbid();
+        }
+        catch (StockItemNotFoundException)
+        {
+            return NotFound();
+        }
+        catch (InsufficientStockQuantityException)
+        {
+            return BadRequest();
+        }
     }
 }

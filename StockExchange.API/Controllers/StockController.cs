@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using StockExchange.API.Application.Commands;
 using StockExchange.API.Application.Constants;
 using StockExchange.API.Application.Data;
+using StockExchange.API.Application.Exceptions;
 using StockExchange.API.Application.Queries;
 using StockExchange.API.Database;
 using System.Data;
@@ -27,10 +28,10 @@ public class StockController : ControllerBase
     [HttpGet]
     [ProducesResponseType((int)HttpStatusCode.OK)]
     [ProducesResponseType((int)HttpStatusCode.BadRequest)]
-    public async Task<IActionResult> ListStocks()
+    public async Task<IActionResult> ListStocks([FromQuery] StocksQuery query)
     {
-        // TODO: list stocks 
-        return Ok();
+        var stocks = await _mediator.Send(query);
+        return Ok(stocks);
     }
     
     [HttpGet("{ticker}")]
@@ -38,8 +39,15 @@ public class StockController : ControllerBase
     [ProducesResponseType((int)HttpStatusCode.BadRequest)]
     public async Task<IActionResult> GetStock(string ticker)
     {
-        // TODO: list stocks 
-        return Ok();
+        try
+        {
+            var order = await _mediator.Send(new StockQuery() { Ticker = ticker });
+            return Ok(order);
+        }
+        catch (StockItemNotFoundException)
+        {
+            return NotFound();
+        }
     }
     
     [HttpGet("{ticker}/orders")]
@@ -47,8 +55,15 @@ public class StockController : ControllerBase
     [ProducesResponseType((int)HttpStatusCode.NoContent)]
     public async Task<IActionResult> GetOrderBook([FromRoute]string ticker, [FromQuery]  OrderBooksQuery query)
     {
-        query.Ticker = ticker;
-        var orderBooks = await _mediator.Send(query);
-        return Ok(orderBooks);
+        try
+        {
+            query.Ticker = ticker;
+            var orderBooks = await _mediator.Send(query);
+            return Ok(orderBooks);
+        }
+        catch (UserUnauthenticatedException)
+        {
+            return Forbid();
+        }
     }
 }

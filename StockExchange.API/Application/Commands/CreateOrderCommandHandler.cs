@@ -51,6 +51,8 @@ public class CreateOrderCommandHandler : IRequestHandler<CreateOrderCommand>
             ModifiedDate = DateTime.UtcNow,
             UserId = user.Id,
         };
+
+
         _database.ActiveOrders.Add(entityActive);
         await _database.SaveChangesAsync(cancellationToken);
     }

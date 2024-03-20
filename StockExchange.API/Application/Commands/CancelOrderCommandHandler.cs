@@ -31,17 +31,17 @@ public class CancelOrderCommandHandler : IRequestHandler<CancelOrderCommand>
 
         if(entity == null)
         {
-            throw new Exception("Order was not found.");
+            throw new OrderNotFoundException(request.Id);
         }
 
         if(entity.Status == OrderStatus.Filled)
         {
-            throw new Exception("Order is filled");
+            throw new OrderIsFilledException(request.Id);
         }
 
         if(entity.Status == OrderStatus.PartiallyFilled)
         {
-            throw new Exception("Order is partially filled");
+            throw new OrderIsPartiallyFilledException(request.Id);
         }
 
         if(entity.Status == OrderStatus.Unfilled)

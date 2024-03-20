@@ -22,5 +22,5 @@ public class ActiveOrderEntity
     public List<OrderFillsEntity> BuyFills { get; set; } = new();
     public List<OrderFillsEntity> SellFills { get; set; }= new();
 
-    public OrderHistoryEntity OrderHistory { get; set; }= new();
+    public OrderHistoryEntity? OrderHistory { get; set; }
 }

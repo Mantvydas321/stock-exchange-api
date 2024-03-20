@@ -30,8 +30,6 @@ public class ApiKeyMiddleware
         using var scope = _serviceProvider.CreateScope();
         DatabaseContext dbContext = scope.ServiceProvider.GetRequiredService<DatabaseContext>();
 
-        //Console.WriteLine(CustomHeaders.ApiKey + ":" + userApiKey);
-       
         UserEntity? user = await dbContext.Users.FirstOrDefaultAsync(e => e.APIkey == userApiKey);
         if(user == null)
         {

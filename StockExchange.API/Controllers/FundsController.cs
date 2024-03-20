@@ -1,6 +1,10 @@
 ﻿using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using StockExchange.API.Application.Commands;
+using StockExchange.API.Application.Constants;
+using StockExchange.API.Application.Data;
+using StockExchange.API.Application.Exceptions;
+using StockExchange.API.Application.Queries;
 using System.Net;
 
 namespace StockExchange.API.Controllers;
@@ -17,29 +21,56 @@ public class FundsController : ControllerBase
     }
 
     [HttpGet()]
-    [ProducesResponseType((int)HttpStatusCode.OK)]
+    [ProducesResponseType(typeof(FundData),(int)HttpStatusCode.OK)]
     [ProducesResponseType((int)HttpStatusCode.NoContent)]
     public async Task<IActionResult> GetFunds()
     {
-        // TODO implement
-        return Ok();
+        try
+        {
+            var funds = await _mediator.Send(new FundsQuery());
+            return Ok(funds);
+        }
+        catch (UserUnauthenticatedException)
+        {
+            return Forbid();
+        }
+
     }
     
     [HttpPut("deposit")]
     [ProducesResponseType((int)HttpStatusCode.Created)]
     [ProducesResponseType((int)HttpStatusCode.NoContent)]
-    public async Task<IActionResult> Deposit(DepositMoneyCommand command)
+    public async Task<IActionResult> Deposit(DepositFundsCommand command)
     {
-        await _mediator.Send(command);
-        return Created();
+        try
+        {
+            await _mediator.Send(command);
+            return Created();
+        }
+        catch (UserUnauthenticatedException)
+        {
+            return Forbid();
+        }
     }
 
     [HttpPut("withdraw")]
     [ProducesResponseType((int)HttpStatusCode.Created)]
     [ProducesResponseType((int)HttpStatusCode.NoContent)]
-    public async Task<IActionResult> Withdraw(WithdrawMoneyCommand command)
+    public async Task<IActionResult> Withdraw(WithdrawFundsCommand command)
     {
-        await _mediator.Send(command);
-        return Created();
+        try
+        {
+            await _mediator.Send(command);
+            return Created();
+        }
+        catch(UserUnauthenticatedException) 
+        {
+            return Forbid();
+        }
+        catch (InsuficientFundsException)
+        {
+            return BadRequest();
+        }
+
     }
 }

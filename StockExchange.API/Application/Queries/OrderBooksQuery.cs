@@ -4,10 +4,11 @@ using MediatR;
 using StockExchange.API.Database;
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
+using StockExchange.API.Application.Data;
 
 namespace StockExchange.API.Application.Queries;
 
-public class OrderBooksQuery : IRequest<List<ActiveOrderEntity>>
+public class OrderBooksQuery : IRequest<List<OrderData>>
 {
     [BindNever]
     public string? Ticker { get; set; }

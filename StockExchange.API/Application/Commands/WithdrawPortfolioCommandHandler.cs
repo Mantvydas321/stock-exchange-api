@@ -1,22 +1,23 @@
 ﻿using MediatR;
+using Microsoft.EntityFrameworkCore;
 using StockExchange.API.Application.Exceptions;
 using StockExchange.API.Database;
 using StockExchange.API.Services;
 
 namespace StockExchange.API.Application.Commands;
 
-public class WithdrawStockCommandHandler : IRequestHandler<WithdrawStockCommand>
+public class WithdrawPortfolioCommandHandler : IRequestHandler<WithdrawPortfolioCommand>
 {
     private readonly DatabaseContext _database;
     private readonly IUserService _userService;
 
-    public WithdrawStockCommandHandler(DatabaseContext database, IUserService userService)
+    public WithdrawPortfolioCommandHandler(DatabaseContext database, IUserService userService)
     {
         _database = database;
         _userService = userService;
     }
 
-    public async Task Handle(WithdrawStockCommand request, CancellationToken cancellationToken)
+    public async Task Handle(WithdrawPortfolioCommand request, CancellationToken cancellationToken)
     {
         var user = _userService.GetCurrentUserSession();
         if (user == null)
@@ -24,7 +25,7 @@ public class WithdrawStockCommandHandler : IRequestHandler<WithdrawStockCommand>
             throw new UserUnauthenticatedException();
         }
 
-        var stockInventory = await _database.StockInventory.FindAsync(request.Ticker);
+        var stockInventory = await _database.StockInventory.FirstOrDefaultAsync(p => p.Ticker == request.Ticker && p.UserId == user.Id);
         if (stockInventory == null)
         {
             throw new StockItemNotFoundException(request.Ticker);
@@ -39,3 +40,4 @@ public class WithdrawStockCommandHandler : IRequestHandler<WithdrawStockCommand>
         await _database.SaveChangesAsync(cancellationToken);
     }
 }
+

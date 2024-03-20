@@ -12,7 +12,7 @@ using StockExchange.API.Database;
 namespace StockExchange.API.Migrations
 {
     [DbContext(typeof(DatabaseContext))]
-    [Migration("20240314093926_init")]
+    [Migration("20240315141040_init")]
     partial class init
     {
         /// <inheritdoc />
@@ -39,15 +39,17 @@ namespace StockExchange.API.Migrations
                     b.Property<DateTime>("ModifiedDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("OrderType")
-                        .HasColumnType("int");
+                    b.Property<string>("OrderType")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<decimal>("Price")
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
-                    b.Property<int>("Status")
-                        .HasColumnType("int");
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Ticker")
                         .IsRequired()
@@ -112,15 +114,17 @@ namespace StockExchange.API.Migrations
                     b.Property<DateTime>("ModifiedDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("OrderType")
-                        .HasColumnType("int");
+                    b.Property<string>("OrderType")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<decimal>("Price")
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
-                    b.Property<int>("Status")
-                        .HasColumnType("int");
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Ticker")
                         .IsRequired()
@@ -208,7 +212,7 @@ namespace StockExchange.API.Migrations
                         .IsRequired();
 
                     b.HasOne("StockExchange.API.Database.StockEntity", "Stock")
-                        .WithMany("OrderSell")
+                        .WithMany("ActiveOrders")
                         .HasForeignKey("Ticker")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
@@ -264,7 +268,7 @@ namespace StockExchange.API.Migrations
             modelBuilder.Entity("StockExchange.API.Database.OrderHistoryEntity", b =>
                 {
                     b.HasOne("StockExchange.API.Database.StockEntity", "Stock")
-                        .WithMany("OrderBuy")
+                        .WithMany("HistoricOrders")
                         .HasForeignKey("Ticker")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
@@ -317,9 +321,9 @@ namespace StockExchange.API.Migrations
 
             modelBuilder.Entity("StockExchange.API.Database.StockEntity", b =>
                 {
-                    b.Navigation("OrderBuy");
+                    b.Navigation("ActiveOrders");
 
-                    b.Navigation("OrderSell");
+                    b.Navigation("HistoricOrders");
 
                     b.Navigation("StockInventory");
                 });

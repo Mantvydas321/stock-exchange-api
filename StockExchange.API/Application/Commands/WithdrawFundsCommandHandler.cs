@@ -6,18 +6,18 @@ using StockExchange.API.Services;
 
 namespace StockExchange.API.Application.Commands;
 
-public class WithdrawMoneyCommandHandler : IRequestHandler<WithdrawMoneyCommand>
+public class WithdrawFundsCommandHandler : IRequestHandler<WithdrawFundsCommand>
 {
     public readonly DatabaseContext _database;
     public readonly IUserService _userService;
 
-    public WithdrawMoneyCommandHandler(DatabaseContext database, IUserService userService)
+    public WithdrawFundsCommandHandler(DatabaseContext database, IUserService userService)
     {
         _database = database;
         _userService = userService;
     }
 
-    public async Task Handle(WithdrawMoneyCommand request, CancellationToken cancellationToken)
+    public async Task Handle(WithdrawFundsCommand request, CancellationToken cancellationToken)
     {
         var user = _userService.GetCurrentUserSession();
         if (user == null)
@@ -29,7 +29,7 @@ public class WithdrawMoneyCommandHandler : IRequestHandler<WithdrawMoneyCommand>
 
         if (userId.Balance < request.Balance)
         {
-            throw new InsufficientStockQuantityException();
+            throw new InsuficientFundsException();
         }
 
         userId.Balance -= request.Balance;

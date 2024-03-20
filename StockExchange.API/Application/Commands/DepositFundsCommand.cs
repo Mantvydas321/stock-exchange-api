@@ -2,7 +2,7 @@
 
 namespace StockExchange.API.Application.Commands;
 
-public class DepositMoneyCommand : IRequest
+public class DepositFundsCommand : IRequest
 {
     public decimal Balance { get; set; }
 }

@@ -6,18 +6,18 @@ using StockExchange.API.Services;
 
 namespace StockExchange.API.Application.Commands;
 
-public class DepositStockCommandHandler : IRequestHandler<DepositStockCommand>
+public class DepositPortfolioCommandHandler : IRequestHandler<DepositPortfolioCommand>
 {
     private readonly DatabaseContext _database;
     private readonly IUserService _userService;
 
-    public DepositStockCommandHandler(DatabaseContext database, IUserService userService)
+    public DepositPortfolioCommandHandler(DatabaseContext database, IUserService userService)
     {
         _database = database;
         _userService = userService;
     }
 
-    public async Task Handle(DepositStockCommand request, CancellationToken cancellationToken)
+    public async Task Handle(DepositPortfolioCommand request, CancellationToken cancellationToken)
     {
         var user = _userService.GetCurrentUserSession();
         if (user == null)

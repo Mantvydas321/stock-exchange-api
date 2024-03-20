@@ -2,6 +2,7 @@
 using Microsoft.EntityFrameworkCore;
 using StockExchange.API.Application.Exceptions;
 using StockExchange.API.Database;
+using StockExchange.API.Services;
 using System.Data;
 
 namespace StockExchange.API.Application.Queries;
@@ -9,15 +10,31 @@ namespace StockExchange.API.Application.Queries;
 public class OrderQueryHandler : IRequestHandler<OrderQuery, ActiveOrderEntity>
 {
     private readonly DatabaseContext _database;
+    private readonly IUserService _user;
 
-    public OrderQueryHandler(DatabaseContext database)
+    public OrderQueryHandler(DatabaseContext database, IUserService user)
     {
         _database = database;
+        _user = user;
     }
 
     public async Task<ActiveOrderEntity> Handle(OrderQuery request, CancellationToken cancellationToken)
     {
-        return await _database.ActiveOrders.FirstOrDefaultAsync(p => p.Id == request.OrderId, cancellationToken: cancellationToken)
-       ??    throw new OrderNotFoundException(request.OrderId);
+        var user = _user.GetCurrentUserSession();
+        if (user == null)
+        {
+            throw new UserUnauthenticatedException();
+        }
+        var entity = await _database.ActiveOrders.FirstOrDefaultAsync(p => p.Id == request.OrderId, cancellationToken: cancellationToken);
+        if(entity != null && user.Id == entity.UserId)
+        {
+            return entity;
+        }
+        else
+        {
+            throw new OrderIsNotYoursException(request.OrderId);
+        }
+        
+           
     }
 }
