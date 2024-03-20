@@ -8,10 +8,12 @@ using StockExchange.API.Application.Queries;
 using StockExchange.API.Database;
 using System.Data;
 using System.Net;
+using Microsoft.AspNetCore.Authorization;
 using static Microsoft.EntityFrameworkCore.DbLoggerCategory.Database;
 
 namespace StockExchange.API.Controllers;
 
+[Authorize]
 [Route("api/v1/stocks")]
 [ApiController]
 public class StockController : ControllerBase
@@ -25,8 +27,9 @@ public class StockController : ControllerBase
         _logger = logger;
     }
 
+    // TODO: return StockData instead of StockEntity
     [HttpGet]
-    [ProducesResponseType((int)HttpStatusCode.OK)]
+    [ProducesResponseType(typeof(List<StockEntity>),(int)HttpStatusCode.OK)]
     [ProducesResponseType((int)HttpStatusCode.BadRequest)]
     public async Task<IActionResult> ListStocks([FromQuery] StocksQuery query)
     {
@@ -34,8 +37,9 @@ public class StockController : ControllerBase
         return Ok(stocks);
     }
     
+    // TODO: return StockData instead of StockEntity
     [HttpGet("{ticker}")]
-    [ProducesResponseType((int)HttpStatusCode.OK)]
+    [ProducesResponseType(typeof(StockEntity), (int)HttpStatusCode.OK)]
     [ProducesResponseType((int)HttpStatusCode.BadRequest)]
     public async Task<IActionResult> GetStock(string ticker)
     {
@@ -51,7 +55,7 @@ public class StockController : ControllerBase
     }
     
     [HttpGet("{ticker}/orders")]
-    [ProducesResponseType(typeof(OrderFillsEntity), (int)HttpStatusCode.OK)]
+    [ProducesResponseType(typeof(OrderData), (int)HttpStatusCode.OK)]
     [ProducesResponseType((int)HttpStatusCode.NoContent)]
     public async Task<IActionResult> GetOrderBook([FromRoute]string ticker, [FromQuery]  OrderBooksQuery query)
     {

@@ -6,9 +6,11 @@ using StockExchange.API.Application.Data;
 using StockExchange.API.Application.Exceptions;
 using StockExchange.API.Application.Queries;
 using System.Net;
+using Microsoft.AspNetCore.Authorization;
 
 namespace StockExchange.API.Controllers;
 
+[Authorize]
 [Route("api/v1/funds")]
 [ApiController]
 public class FundsController : ControllerBase
