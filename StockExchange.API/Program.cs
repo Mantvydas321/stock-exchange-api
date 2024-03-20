@@ -6,6 +6,7 @@ using StockExchange.API.Application.Constants;
 using StockExchange.API.Database;
 using StockExchange.API.Services;
 using System.Text.Json.Serialization;
+using StockExchange.API.Tasks;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -18,17 +19,25 @@ builder.Services.AddDbContext<DatabaseContext>(options =>
 // Add MediatR
 builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssemblyContaining<Program>());
 
-// Add services to the container.
-builder.Services.ConfigureHttpJsonOptions(options => { options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()); });
-builder.Services.Configure<Microsoft.AspNetCore.Mvc.JsonOptions>(options => { options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()); });
+// Add controllers
 builder.Services.AddControllers();
-builder.Services.AddHttpContextAccessor();
+
+// Add services
 builder.Services.AddTransient<IUserService, UserService>();
+builder.Services.AddTransient<IFulfilmentService, FulfilmentService>();
+builder.Services.AddHttpContextAccessor();
+
+// Add background task
+builder.Services.AddHostedService<MyBackgroundTask>();
 
 // Add authentication
 builder.Services
     .AddAuthentication(opt => { opt.DefaultScheme = SecurityScheme.ApiKey; })
     .AddScheme<ApiKeyAuthenticationOptions, ApiKeyAuthenticationHandler>(SecurityScheme.ApiKey, opt => { });
+
+// Configure JSON options
+builder.Services.ConfigureHttpJsonOptions(options => { options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()); });
+builder.Services.Configure<Microsoft.AspNetCore.Mvc.JsonOptions>(options => { options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()); });
 
 // Add swagger
 builder.Services.AddEndpointsApiExplorer();
