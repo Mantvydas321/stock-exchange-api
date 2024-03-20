@@ -19,23 +19,21 @@ builder.Services.AddDbContext<DatabaseContext>(options =>
 builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssemblyContaining<Program>());
 
 // Add services to the container.
-builder.Services.ConfigureHttpJsonOptions(options =>
-{
-    options.SerializerOptions.Converters.Add(new JsonStringEnumConverter());
-});
-builder.Services.Configure<Microsoft.AspNetCore.Mvc.JsonOptions>(options =>
-{
-    options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
-});
+builder.Services.ConfigureHttpJsonOptions(options => { options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()); });
+builder.Services.Configure<Microsoft.AspNetCore.Mvc.JsonOptions>(options => { options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()); });
 builder.Services.AddControllers();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddTransient<IUserService, UserService>();
 
+// Add authentication
+builder.Services
+    .AddAuthentication(opt => { opt.DefaultScheme = SecurityScheme.ApiKey; })
+    .AddScheme<ApiKeyAuthenticationOptions, ApiKeyAuthenticationHandler>(SecurityScheme.ApiKey, opt => { });
+
 // Add swagger
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen(opt => 
+builder.Services.AddSwaggerGen(opt =>
 {
-
     opt.AddSecurityDefinition(SecurityScheme.ApiKey, new OpenApiSecurityScheme
     {
         Name = CustomHeaders.ApiKey,
@@ -51,12 +49,14 @@ builder.Services.AddSwaggerGen(opt =>
         {
             new OpenApiSecurityScheme
             {
-                Reference = new OpenApiReference {
+                Reference = new OpenApiReference
+                {
                     Type = ReferenceType.SecurityScheme,
                     Id = SecurityScheme.ApiKey
                 }
             },
-            new List<string>() }
+            new List<string>()
+        }
     });
 });
 
@@ -72,7 +72,7 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
-app.UseMiddleware<ApiKeyMiddleware>();
+//app.UseMiddleware<ApiKeyMiddleware>();
 
 app.UseAuthorization();
 

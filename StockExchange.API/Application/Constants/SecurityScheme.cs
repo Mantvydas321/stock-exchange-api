@@ -2,5 +2,5 @@
 
 public static class SecurityScheme
 {
-    public const string ApiKey = "api-key";
+    public const string ApiKey = "API-KEY";
 }

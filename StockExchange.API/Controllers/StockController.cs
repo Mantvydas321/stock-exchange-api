@@ -8,10 +8,12 @@ using StockExchange.API.Application.Queries;
 using StockExchange.API.Database;
 using System.Data;
 using System.Net;
+using Microsoft.AspNetCore.Authorization;
 using static Microsoft.EntityFrameworkCore.DbLoggerCategory.Database;
 
 namespace StockExchange.API.Controllers;
 
+[Authorize]
 [Route("api/v1/stocks")]
 [ApiController]
 public class StockController : ControllerBase
