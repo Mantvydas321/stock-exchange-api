@@ -22,7 +22,7 @@ namespace StockExchange.API.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-            modelBuilder.Entity("StockExchange.API.Database.ActiveOrderEntity", b =>
+            modelBuilder.Entity("StockExchange.API.Database.OrderEntity", b =>
                 {
                     b.Property<Guid>("Id")
                         .HasColumnType("uniqueidentifier");
@@ -64,10 +64,10 @@ namespace StockExchange.API.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("ActiveOrders");
+                    b.ToTable("Orders");
                 });
 
-            modelBuilder.Entity("StockExchange.API.Database.OrderFillsEntity", b =>
+            modelBuilder.Entity("StockExchange.API.Database.OrderFillEntity", b =>
                 {
                     b.Property<Guid>("Id")
                         .HasColumnType("uniqueidentifier");
@@ -96,51 +96,6 @@ namespace StockExchange.API.Migrations
                     b.HasIndex("SellOrderId");
 
                     b.ToTable("OrderFills");
-                });
-
-            modelBuilder.Entity("StockExchange.API.Database.OrderHistoryEntity", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<DateTime>("CreatedDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<DateTime>("Expiration")
-                        .HasColumnType("datetime2");
-
-                    b.Property<DateTime>("ModifiedDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("OrderType")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<decimal>("Price")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("decimal(18,2)");
-
-                    b.Property<string>("Status")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Ticker")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(450)");
-
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<int>("Volume")
-                        .HasColumnType("int");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("Ticker");
-
-                    b.HasIndex("UserId");
-
-                    b.ToTable("OrderHistory");
                 });
 
             modelBuilder.Entity("StockExchange.API.Database.StockEntity", b =>
@@ -204,56 +159,10 @@ namespace StockExchange.API.Migrations
                     b.ToTable("Users");
                 });
 
-            modelBuilder.Entity("StockExchange.API.Database.ActiveOrderEntity", b =>
-                {
-                    b.HasOne("StockExchange.API.Database.OrderHistoryEntity", "OrderHistory")
-                        .WithOne("ActiveOrder")
-                        .HasForeignKey("StockExchange.API.Database.ActiveOrderEntity", "Id")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("StockExchange.API.Database.StockEntity", "Stock")
-                        .WithMany("ActiveOrders")
-                        .HasForeignKey("Ticker")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("StockExchange.API.Database.UserEntity", "User")
-                        .WithMany("activeOrder")
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("OrderHistory");
-
-                    b.Navigation("Stock");
-
-                    b.Navigation("User");
-                });
-
-            modelBuilder.Entity("StockExchange.API.Database.OrderFillsEntity", b =>
-                {
-                    b.HasOne("StockExchange.API.Database.OrderHistoryEntity", "BuyOrderHistory")
-                        .WithMany("BuyFills")
-                        .HasForeignKey("BuyOrderId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("StockExchange.API.Database.OrderHistoryEntity", "SellOrderHistory")
-                        .WithMany("SellFills")
-                        .HasForeignKey("SellOrderId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("BuyOrderHistory");
-
-                    b.Navigation("SellOrderHistory");
-                });
-
-            modelBuilder.Entity("StockExchange.API.Database.OrderHistoryEntity", b =>
+            modelBuilder.Entity("StockExchange.API.Database.OrderEntity", b =>
                 {
                     b.HasOne("StockExchange.API.Database.StockEntity", "Stock")
-                        .WithMany("HistoricOrders")
+                        .WithMany("Orders")
                         .HasForeignKey("Ticker")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
@@ -267,6 +176,25 @@ namespace StockExchange.API.Migrations
                     b.Navigation("Stock");
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("StockExchange.API.Database.OrderFillEntity", b =>
+                {
+                    b.HasOne("StockExchange.API.Database.OrderEntity", "BuyOrder")
+                        .WithMany("BuyFills")
+                        .HasForeignKey("BuyOrderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("StockExchange.API.Database.OrderEntity", "SellOrder")
+                        .WithMany("SellFills")
+                        .HasForeignKey("SellOrderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("BuyOrder");
+
+                    b.Navigation("SellOrder");
                 });
 
             modelBuilder.Entity("StockExchange.API.Database.StockInventoryEntity", b =>
@@ -288,10 +216,8 @@ namespace StockExchange.API.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("StockExchange.API.Database.OrderHistoryEntity", b =>
+            modelBuilder.Entity("StockExchange.API.Database.OrderEntity", b =>
                 {
-                    b.Navigation("ActiveOrder");
-
                     b.Navigation("BuyFills");
 
                     b.Navigation("SellFills");
@@ -299,9 +225,7 @@ namespace StockExchange.API.Migrations
 
             modelBuilder.Entity("StockExchange.API.Database.StockEntity", b =>
                 {
-                    b.Navigation("ActiveOrders");
-
-                    b.Navigation("HistoricOrders");
+                    b.Navigation("Orders");
 
                     b.Navigation("StockInventory");
                 });
@@ -309,8 +233,6 @@ namespace StockExchange.API.Migrations
             modelBuilder.Entity("StockExchange.API.Database.UserEntity", b =>
                 {
                     b.Navigation("OrderHistory");
-
-                    b.Navigation("activeOrder");
 
                     b.Navigation("stockInventories");
                 });

@@ -6,7 +6,7 @@ using StockExchange.API.Database;
 
 namespace StockExchange.API.Application.Queries;
 
-public class OrdersQuery : IRequest<List<ActiveOrderEntity>>
+public class OrdersQuery : IRequest<List<OrderEntity>>
 {
     [DefaultValue(1)]
     [Range(1, int.MaxValue)]

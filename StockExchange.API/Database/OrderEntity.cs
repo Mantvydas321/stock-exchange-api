@@ -3,7 +3,7 @@ using StockExchange.API.Application.Data;
 
 namespace StockExchange.API.Database;
 
-public class OrderHistoryEntity
+public class OrderEntity
 {
     public Guid Id { get; set; }
     public OrderType OrderType { get; set; }
@@ -14,16 +14,12 @@ public class OrderHistoryEntity
     public DateTime Expiration { get; set; }
     public OrderStatus Status { get; set; }
 
-
     public Guid UserId { get; set; }
     public UserEntity? User { get; set; }
-
 
     public string Ticker { get; set; }
     public StockEntity? Stock { get; set; }
 
-    public List<OrderFillsEntity> BuyFills { get; set; } = new();
-    public List<OrderFillsEntity> SellFills { get; set; } = new();
-
-    public ActiveOrderEntity? ActiveOrder { get; set; }
+    public List<OrderFillEntity> BuyFills { get; set; } = new();
+    public List<OrderFillEntity> SellFills { get; set; } = new();
 }

@@ -39,7 +39,7 @@ namespace StockExchange.API.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "OrderHistory",
+                name: "Orders",
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
@@ -55,15 +55,15 @@ namespace StockExchange.API.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_OrderHistory", x => x.Id);
+                    table.PrimaryKey("PK_Orders", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_OrderHistory_Stocks_Ticker",
+                        name: "FK_Orders_Stocks_Ticker",
                         column: x => x.Ticker,
                         principalTable: "Stocks",
                         principalColumn: "Ticker",
                         onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
-                        name: "FK_OrderHistory_Users_UserId",
+                        name: "FK_Orders_Users_UserId",
                         column: x => x.UserId,
                         principalTable: "Users",
                         principalColumn: "Id",
@@ -96,44 +96,6 @@ namespace StockExchange.API.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "ActiveOrders",
-                columns: table => new
-                {
-                    Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    Volume = table.Column<int>(type: "int", nullable: false),
-                    Price = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: false),
-                    Expiration = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    Status = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    OrderType = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    CreatedDate = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    ModifiedDate = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    Ticker = table.Column<string>(type: "nvarchar(450)", nullable: false),
-                    UserId = table.Column<Guid>(type: "uniqueidentifier", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_ActiveOrders", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_ActiveOrders_OrderHistory_Id",
-                        column: x => x.Id,
-                        principalTable: "OrderHistory",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
-                        name: "FK_ActiveOrders_Stocks_Ticker",
-                        column: x => x.Ticker,
-                        principalTable: "Stocks",
-                        principalColumn: "Ticker",
-                        onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "FK_ActiveOrders_Users_UserId",
-                        column: x => x.UserId,
-                        principalTable: "Users",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                });
-
-            migrationBuilder.CreateTable(
                 name: "OrderFills",
                 columns: table => new
                 {
@@ -148,28 +110,18 @@ namespace StockExchange.API.Migrations
                 {
                     table.PrimaryKey("PK_OrderFills", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_OrderFills_OrderHistory_BuyOrderId",
+                        name: "FK_OrderFills_Orders_BuyOrderId",
                         column: x => x.BuyOrderId,
-                        principalTable: "OrderHistory",
+                        principalTable: "Orders",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
-                        name: "FK_OrderFills_OrderHistory_SellOrderId",
+                        name: "FK_OrderFills_Orders_SellOrderId",
                         column: x => x.SellOrderId,
-                        principalTable: "OrderHistory",
+                        principalTable: "Orders",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
                 });
-
-            migrationBuilder.CreateIndex(
-                name: "IX_ActiveOrders_Ticker",
-                table: "ActiveOrders",
-                column: "Ticker");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_ActiveOrders_UserId",
-                table: "ActiveOrders",
-                column: "UserId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_OrderFills_BuyOrderId",
@@ -182,13 +134,13 @@ namespace StockExchange.API.Migrations
                 column: "SellOrderId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_OrderHistory_Ticker",
-                table: "OrderHistory",
+                name: "IX_Orders_Ticker",
+                table: "Orders",
                 column: "Ticker");
 
             migrationBuilder.CreateIndex(
-                name: "IX_OrderHistory_UserId",
-                table: "OrderHistory",
+                name: "IX_Orders_UserId",
+                table: "Orders",
                 column: "UserId");
 
             migrationBuilder.CreateIndex(
@@ -207,16 +159,13 @@ namespace StockExchange.API.Migrations
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropTable(
-                name: "ActiveOrders");
-
-            migrationBuilder.DropTable(
                 name: "OrderFills");
 
             migrationBuilder.DropTable(
                 name: "StockInventory");
 
             migrationBuilder.DropTable(
-                name: "OrderHistory");
+                name: "Orders");
 
             migrationBuilder.DropTable(
                 name: "Stocks");

@@ -7,7 +7,6 @@ public class UserEntity
     public string Email { get; set; }
     public decimal Balance { get; set; }
     public string APIkey { get; set; }
-    public List<StockInventoryEntity> stockInventories { get; set; }
-    public List<ActiveOrderEntity> activeOrder { get; set; }
-    public List<OrderHistoryEntity> OrderHistory { get; set; }
+    public List<StockInventoryEntity> stockInventories { get; set; } = new();
+    public List<OrderEntity> OrderHistory { get; set; } = new();
 }

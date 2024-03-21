@@ -25,6 +25,7 @@ builder.Services.AddControllers();
 // Add services
 builder.Services.AddTransient<IUserService, UserService>();
 builder.Services.AddTransient<IFulfilmentService, FulfilmentService>();
+builder.Services.AddSingleton<IOrderBookService, OrderBookService>();
 builder.Services.AddHttpContextAccessor();
 
 // Add background task

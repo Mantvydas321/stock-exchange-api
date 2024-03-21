@@ -25,7 +25,7 @@ public class UpdateOrderCommandHandler : IRequestHandler<UpdateOrderCommand>
         {
             throw new UserUnauthenticatedException();
         }
-        var entity = await _database.ActiveOrders.FirstOrDefaultAsync(p => p.Id == request.OrderId, cancellationToken: cancellationToken)
+        var entity = await _database.Orders.FirstOrDefaultAsync(p => p.Id == request.OrderId, cancellationToken: cancellationToken)
             ?? throw new OrderNotFoundException(request.OrderId);
 
         if (entity.UserId != user.Id)

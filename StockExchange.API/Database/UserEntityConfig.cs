@@ -25,14 +25,7 @@ public class UserEntityConfig : IEntityTypeConfiguration<UserEntity>
             .IsRequired();
 
         builder
-            .HasMany<ActiveOrderEntity>(e => e.activeOrder)
-            .WithOne(e => e.User)
-            .HasForeignKey(e => e.UserId)
-            .OnDelete(DeleteBehavior.Restrict)
-            .IsRequired();
-
-        builder
-            .HasMany<OrderHistoryEntity>(e => e.OrderHistory)
+            .HasMany<OrderEntity>(e => e.OrderHistory)
             .WithOne(e => e.User)
             .HasForeignKey(e => e.UserId)
             .OnDelete(DeleteBehavior.Restrict)

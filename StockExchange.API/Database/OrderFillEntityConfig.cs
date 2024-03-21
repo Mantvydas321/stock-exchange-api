@@ -5,9 +5,9 @@ using StockExchange.API.Application.Data;
 
 namespace StockExchange.API.Database;
 
-public class OrderFillsEntityConfig : IEntityTypeConfiguration<OrderFillsEntity>
+public class OrderFillEntityConfig : IEntityTypeConfiguration<OrderFillEntity>
 {
-    public void Configure(EntityTypeBuilder<OrderFillsEntity> builder)
+    public void Configure(EntityTypeBuilder<OrderFillEntity> builder)
     {
         builder.HasKey(x => x.Id);
         builder.Property(x => x.Id).ValueGeneratedNever();
@@ -21,14 +21,14 @@ public class OrderFillsEntityConfig : IEntityTypeConfiguration<OrderFillsEntity>
             .IsRequired();
 
         builder
-            .HasOne<OrderHistoryEntity>(e => e.BuyOrderHistory)
+            .HasOne<OrderEntity>(e => e.BuyOrder)
             .WithMany(e => e.BuyFills)
             .HasForeignKey(e => e.BuyOrderId)
             .OnDelete(DeleteBehavior.Restrict)
             .IsRequired();
 
         builder
-            .HasOne<OrderHistoryEntity>(e => e.SellOrderHistory)
+            .HasOne<OrderEntity>(e => e.SellOrder)
             .WithMany(e => e.SellFills)
             .HasForeignKey(e => e.SellOrderId)
             .OnDelete(DeleteBehavior.Restrict)

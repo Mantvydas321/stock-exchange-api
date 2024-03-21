@@ -20,14 +20,7 @@ public class StockEntityConfig : IEntityTypeConfiguration<StockEntity>
             .IsRequired();
 
         builder
-            .HasMany<OrderHistoryEntity>(e => e.HistoricOrders)
-            .WithOne(e => e.Stock)
-            .HasForeignKey(e => e.Ticker)
-            .OnDelete(DeleteBehavior.Restrict)
-            .IsRequired();
-
-        builder
-            .HasMany<ActiveOrderEntity>(e => e.ActiveOrders)
+            .HasMany<OrderEntity>(e => e.Orders)
             .WithOne(e => e.Stock)
             .HasForeignKey(e => e.Ticker)
             .OnDelete(DeleteBehavior.Restrict)

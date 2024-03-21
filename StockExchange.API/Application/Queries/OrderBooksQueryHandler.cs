@@ -25,14 +25,14 @@ public class OrderBooksQueryHandler : IRequestHandler<OrderBooksQuery, List<Orde
             throw new UserUnauthenticatedException();
         }
 
-        var orders = await _database.ActiveOrders
+        var orders = await _database.Orders
             .Where(p => p.Ticker == request.Ticker)
             .Skip((request.PageNumber - 1) * request.PageSize)
             .Take(request.PageSize)
             .ToListAsync(cancellationToken);
 
         List<OrderData> result = new List<OrderData>();
-        foreach (ActiveOrderEntity order in orders)
+        foreach (OrderEntity order in orders)
         {
             OrderData orderData = new OrderData()
             {
