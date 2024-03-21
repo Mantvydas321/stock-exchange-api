@@ -14,13 +14,10 @@ public class ActiveOrderEntity
     public DateTime ModifiedDate { get; set; }
 
     public string Ticker { get; set; }
-    public StockEntity Stock { get; set; }
+    public StockEntity? Stock { get; set; }
 
     public Guid UserId { get; set; }
-    public UserEntity User { get; set; }
-
-    public List<OrderFillsEntity> BuyFills { get; set; } = new();
-    public List<OrderFillsEntity> SellFills { get; set; }= new();
+    public UserEntity? User { get; set; }
 
     public OrderHistoryEntity? OrderHistory { get; set; }
 }

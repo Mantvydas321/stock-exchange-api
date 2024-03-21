@@ -1,5 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
+using StockExchange.API.Application.Data;
 
 namespace StockExchange.API.Database;
 
@@ -14,7 +16,9 @@ public class OrderFillsEntityConfig : IEntityTypeConfiguration<OrderFillsEntity>
 
         builder.Property(x => x.Price).IsRequired().HasPrecision(18, 2);
 
-        builder.Property(x => x.Settled).IsRequired();
+        builder.Property(x => x.Status)
+            .HasConversion(new EnumToStringConverter<FillStatus>())
+            .IsRequired();
 
         builder
             .HasOne<OrderHistoryEntity>(e => e.BuyOrderHistory)
@@ -30,19 +34,5 @@ public class OrderFillsEntityConfig : IEntityTypeConfiguration<OrderFillsEntity>
             .OnDelete(DeleteBehavior.Restrict)
             .IsRequired();
 
-
-        builder
-            .HasOne<ActiveOrderEntity>(e => e.ActiveOrdersBuy)
-            .WithMany(e => e.BuyFills)
-            .HasForeignKey(e => e.BuyOrderId)
-            .OnDelete(DeleteBehavior.Restrict)
-            .IsRequired();
-
-        builder
-            .HasOne<ActiveOrderEntity>(e => e.ActiveOrdersSell)
-            .WithMany(e => e.SellFills)
-            .HasForeignKey(e => e.SellOrderId)
-            .OnDelete(DeleteBehavior.Restrict)
-            .IsRequired();
     }
 }

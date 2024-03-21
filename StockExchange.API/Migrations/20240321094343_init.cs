@@ -45,6 +45,7 @@ namespace StockExchange.API.Migrations
                     Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     OrderType = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     Price = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: false),
+                    Volume = table.Column<int>(type: "int", nullable: false),
                     CreatedDate = table.Column<DateTime>(type: "datetime2", nullable: false),
                     ModifiedDate = table.Column<DateTime>(type: "datetime2", nullable: false),
                     Expiration = table.Column<DateTime>(type: "datetime2", nullable: false),
@@ -139,25 +140,13 @@ namespace StockExchange.API.Migrations
                     Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     Volume = table.Column<int>(type: "int", nullable: false),
                     Price = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: false),
-                    Settled = table.Column<int>(type: "int", nullable: false),
+                    Status = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     BuyOrderId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     SellOrderId = table.Column<Guid>(type: "uniqueidentifier", nullable: false)
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_OrderFills", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_OrderFills_ActiveOrders_BuyOrderId",
-                        column: x => x.BuyOrderId,
-                        principalTable: "ActiveOrders",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "FK_OrderFills_ActiveOrders_SellOrderId",
-                        column: x => x.SellOrderId,
-                        principalTable: "ActiveOrders",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
                         name: "FK_OrderFills_OrderHistory_BuyOrderId",
                         column: x => x.BuyOrderId,
@@ -218,13 +207,13 @@ namespace StockExchange.API.Migrations
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropTable(
+                name: "ActiveOrders");
+
+            migrationBuilder.DropTable(
                 name: "OrderFills");
 
             migrationBuilder.DropTable(
                 name: "StockInventory");
-
-            migrationBuilder.DropTable(
-                name: "ActiveOrders");
 
             migrationBuilder.DropTable(
                 name: "OrderHistory");

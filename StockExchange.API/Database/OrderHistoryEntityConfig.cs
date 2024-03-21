@@ -16,6 +16,8 @@ public class OrderHistoryEntityConfig : IEntityTypeConfiguration<OrderHistoryEnt
 
         builder.Property(x => x.Expiration).IsRequired();
 
+        builder.Property(x => x.Volume).IsRequired();
+
         builder.Property(x => x.Status)
             .HasConversion(new EnumToStringConverter<OrderStatus>())
             .IsRequired();

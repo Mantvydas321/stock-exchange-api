@@ -44,19 +44,6 @@ public class ActiveOrderEntityConfig : IEntityTypeConfiguration<ActiveOrderEntit
             .OnDelete(DeleteBehavior.Restrict)
             .IsRequired();
 
-        builder
-            .HasMany<OrderFillsEntity>(e => e.BuyFills)
-            .WithOne(e => e.ActiveOrdersBuy)
-            .HasForeignKey(e => e.BuyOrderId)
-            .OnDelete(DeleteBehavior.Restrict)
-            .IsRequired();
-
-        builder
-            .HasMany<OrderFillsEntity>(e => e.SellFills)
-            .WithOne(e => e.ActiveOrdersSell)
-            .HasForeignKey(e => e.SellOrderId)
-            .OnDelete(DeleteBehavior.Restrict)
-            .IsRequired();
 
         builder
             .HasOne<OrderHistoryEntity>(e => e.OrderHistory)

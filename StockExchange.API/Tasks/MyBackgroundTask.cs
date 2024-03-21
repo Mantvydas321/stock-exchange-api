@@ -6,7 +6,6 @@ namespace StockExchange.API.Tasks;
 public class MyBackgroundTask : BackgroundService, IDisposable
 {
     private readonly ILogger<MyBackgroundTask> _logger;
-    private Timer? _timer = null;
     private IServiceProvider _serviceProvider;
 
     public MyBackgroundTask(ILogger<MyBackgroundTask> logger, IServiceProvider serviceProvider)
@@ -15,26 +14,33 @@ public class MyBackgroundTask : BackgroundService, IDisposable
         _serviceProvider = serviceProvider;
     }
 
-    protected override Task ExecuteAsync(CancellationToken stoppingToken)
+    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         _logger.LogInformation("MyBackgroundTask is starting");
-        _timer = new Timer(DoWork, null, TimeSpan.FromSeconds(5), TimeSpan.FromSeconds(5));
-        return Task.CompletedTask;
+
+        await Task.Delay(TimeSpan.FromSeconds(5));
+
+		using PeriodicTimer timer = new PeriodicTimer(TimeSpan.FromSeconds(5));
+
+		while (!stoppingToken.IsCancellationRequested && await timer.WaitForNextTickAsync(stoppingToken))
+		{
+            try
+            {
+				await DoWork();
+			} catch (Exception ex)
+            {
+				_logger.LogError(ex, "Error while running MyBackgroundTask");
+			}
+		}
     }
     
     
-    private void DoWork(object? state)
+    private async Task DoWork()
     {
         _logger.LogInformation("MyBackgroundTask is running");
         using var scope = _serviceProvider.CreateScope();
         var fulfilmentService = scope.ServiceProvider.GetRequiredService<IFulfilmentService>();
-        fulfilmentService.FindFills();
+        await fulfilmentService.FindFills("EQNR");
     }
     
-    
-    public override void Dispose()
-    {
-        base.Dispose();
-        _timer?.Dispose();
-    }
 }
