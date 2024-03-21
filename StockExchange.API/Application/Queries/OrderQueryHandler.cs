@@ -7,7 +7,8 @@ using System.Data;
 
 namespace StockExchange.API.Application.Queries;
 
-public class OrderQueryHandler : IRequestHandler<OrderQuery, ActiveOrderEntity>
+
+public class OrderQueryHandler : IRequestHandler<OrderQuery, OrderEntity>
 {
     private readonly DatabaseContext _database;
     private readonly IUserService _user;
@@ -18,14 +19,15 @@ public class OrderQueryHandler : IRequestHandler<OrderQuery, ActiveOrderEntity>
         _user = user;
     }
 
-    public async Task<ActiveOrderEntity> Handle(OrderQuery request, CancellationToken cancellationToken)
+    // TODO return OrderData
+    public async Task<OrderEntity> Handle(OrderQuery request, CancellationToken cancellationToken)
     {
         var user = _user.GetCurrentUserSession();
         if (user == null)
         {
             throw new UserUnauthenticatedException();
         }
-        var entity = await _database.ActiveOrders.FirstOrDefaultAsync(p => p.Id == request.OrderId, cancellationToken: cancellationToken);
+        var entity = await _database.Orders.FirstOrDefaultAsync(p => p.Id == request.OrderId, cancellationToken: cancellationToken);
         if(entity != null && user.Id == entity.UserId)
         {
             return entity;

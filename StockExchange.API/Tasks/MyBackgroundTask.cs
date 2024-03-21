@@ -19,6 +19,8 @@ public class MyBackgroundTask : BackgroundService, IDisposable
         _logger.LogInformation("MyBackgroundTask is starting");
 
         await Task.Delay(TimeSpan.FromSeconds(5));
+        
+        await Startup();
 
 		using PeriodicTimer timer = new PeriodicTimer(TimeSpan.FromSeconds(5));
 
@@ -33,7 +35,13 @@ public class MyBackgroundTask : BackgroundService, IDisposable
 			}
 		}
     }
-    
+    private async Task Startup()
+    {
+	    _logger.LogInformation("MyBackgroundTask is running");
+	    using var scope = _serviceProvider.CreateScope();
+	    var fulfilmentService = scope.ServiceProvider.GetRequiredService<IFulfilmentService>();
+	    await fulfilmentService.Startup();
+    }
     
     private async Task DoWork()
     {

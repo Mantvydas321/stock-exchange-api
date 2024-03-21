@@ -12,11 +12,13 @@ public class CancelOrderCommandHandler : IRequestHandler<CancelOrderCommand>
 {
     private readonly DatabaseContext _database;
     private readonly IUserService _userService;
+    private readonly IOrderBookService _orderBook;
 
-    public CancelOrderCommandHandler(DatabaseContext database, IUserService userService)
+    public CancelOrderCommandHandler(DatabaseContext database, IUserService userService, IOrderBookService orderBook)
     {
         _database = database;
         _userService = userService;
+        _orderBook = orderBook;
     }
 
     public async Task Handle(CancelOrderCommand request, CancellationToken cancellationToken)
@@ -27,7 +29,7 @@ public class CancelOrderCommandHandler : IRequestHandler<CancelOrderCommand>
             throw new UserUnauthenticatedException();
         }
 
-        var entity = await _database.ActiveOrders.FirstOrDefaultAsync(p => p.Id == request.Id, cancellationToken: cancellationToken);
+        var entity = await _database.Orders.FirstOrDefaultAsync(p => p.Id == request.Id, cancellationToken: cancellationToken);
 
         if(entity == null)
         {

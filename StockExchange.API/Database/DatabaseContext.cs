@@ -8,9 +8,8 @@ public class DatabaseContext : DbContext
     public DbSet<UserEntity> Users { get; set; }
     public DbSet<StockInventoryEntity> StockInventory { get; set; }
     public DbSet<StockEntity> Stocks { get; set; }
-    public DbSet<OrderHistoryEntity> OrderHistory { get; set; }
-    public DbSet<ActiveOrderEntity> ActiveOrders { get; set; }
-    public DbSet<OrderFillsEntity> OrderFills { get; set; }
+    public DbSet<OrderEntity> Orders { get; set; }
+    public DbSet<OrderFillEntity> OrderFills { get; set; }
 
     public DatabaseContext(DbContextOptions options) : base(options) { }
 

@@ -2,7 +2,7 @@
 
 namespace StockExchange.API.Database;
 
-public class OrderFillsEntity
+public class OrderFillEntity
 {
     public Guid Id { get; set; }
     public int Volume { get; set; }
@@ -10,8 +10,8 @@ public class OrderFillsEntity
     public FillStatus Status { get; set; }
     
     public Guid BuyOrderId { get; set; }
-    public OrderHistoryEntity? BuyOrderHistory { get; set; }
+    public OrderEntity? BuyOrder { get; set; }
 
     public Guid SellOrderId { get; set; }
-    public OrderHistoryEntity? SellOrderHistory { get; set; }
+    public OrderEntity? SellOrder { get; set; }
 }

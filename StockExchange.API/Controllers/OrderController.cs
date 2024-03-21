@@ -25,7 +25,7 @@ public class OrderController : ControllerBase
     }
 
     [HttpGet]
-    [ProducesResponseType(typeof(List<ActiveOrderEntity>), (int)HttpStatusCode.OK)]
+    [ProducesResponseType(typeof(List<OrderEntity>), (int)HttpStatusCode.OK)]
     [ProducesResponseType((int)HttpStatusCode.BadRequest)]
     public async Task<IActionResult> List([FromQuery] OrdersQuery query)
     {
@@ -41,7 +41,7 @@ public class OrderController : ControllerBase
     }
 
     [HttpGet("{orderId:guid}")]
-    [ProducesResponseType(typeof(ActiveOrderEntity), (int)HttpStatusCode.OK)]
+    [ProducesResponseType(typeof(OrderEntity), (int)HttpStatusCode.OK)]
     [ProducesResponseType((int)HttpStatusCode.NotFound)]
     [ProducesResponseType((int)HttpStatusCode.BadRequest)]
     public async Task<IActionResult> GetOrder(Guid orderId)

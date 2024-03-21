@@ -5,9 +5,9 @@ using StockExchange.API.Application.Data;
 
 namespace StockExchange.API.Database;
 
-public class OrderHistoryEntityConfig : IEntityTypeConfiguration<OrderHistoryEntity>
+public class OrderEntityConfig : IEntityTypeConfiguration<OrderEntity>
 {
-    public void Configure(EntityTypeBuilder<OrderHistoryEntity> builder)
+    public void Configure(EntityTypeBuilder<OrderEntity> builder)
     {
         builder.HasKey(x => x.Id);
         builder.Property(x => x.Id).ValueGeneratedNever();
@@ -32,7 +32,7 @@ public class OrderHistoryEntityConfig : IEntityTypeConfiguration<OrderHistoryEnt
 
         builder
             .HasOne<StockEntity>(e => e.Stock)
-            .WithMany(e => e.HistoricOrders)
+            .WithMany(e => e.Orders)
             .HasForeignKey(e => e.Ticker)
             .OnDelete(DeleteBehavior.Restrict)
             .IsRequired();
@@ -45,23 +45,17 @@ public class OrderHistoryEntityConfig : IEntityTypeConfiguration<OrderHistoryEnt
             .IsRequired();
 
         builder
-            .HasMany<OrderFillsEntity>(e => e.SellFills)
-            .WithOne(e => e.SellOrderHistory)
+            .HasMany<OrderFillEntity>(e => e.SellFills)
+            .WithOne(e => e.SellOrder)
             .HasForeignKey(e => e.SellOrderId)
             .OnDelete(DeleteBehavior.Restrict)
             .IsRequired();
 
         builder
-            .HasMany<OrderFillsEntity>(e => e.BuyFills)
-            .WithOne(e => e.BuyOrderHistory)
+            .HasMany<OrderFillEntity>(e => e.BuyFills)
+            .WithOne(e => e.BuyOrder)
             .HasForeignKey(e => e.BuyOrderId)
             .OnDelete(DeleteBehavior.Restrict)
             .IsRequired();
-
-        builder
-            .HasOne<ActiveOrderEntity>(e => e.ActiveOrder)
-            .WithOne(e => e.OrderHistory)
-            .HasForeignKey<ActiveOrderEntity>(e => e.Id);
-
     }
 }
