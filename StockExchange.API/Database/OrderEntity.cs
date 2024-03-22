@@ -1,5 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
-using StockExchange.API.Application.Data;
+﻿using StockExchange.API.Application.Data;
 
 namespace StockExchange.API.Database;
 
@@ -8,7 +7,10 @@ public class OrderEntity
     public Guid Id { get; set; }
     public OrderType OrderType { get; set; }
     public decimal Price { get; set; }
-    public int Volume { get; set; }
+    
+    public int VolumeRequested { get; set; }
+    public int VolumeRemaining { get; set; }
+    
     public DateTime CreatedDate { get; set; }
     public DateTime ModifiedDate { get; set; }
     public DateTime Expiration { get; set; }

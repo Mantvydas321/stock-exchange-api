@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using StockExchange.API.Application.Data;
 using StockExchange.API.Database;
 
@@ -5,103 +6,107 @@ namespace StockExchange.API.Services;
 
 public class FulfilmentService : IFulfilmentService
 {
-	private readonly IOrderBookService _orderBook;
-	private readonly DatabaseContext _database;
-	private readonly ILogger<FulfilmentService> _logger;
+    private readonly DatabaseContext _database;
+    private readonly ILogger<FulfilmentService> _logger;
 
-	public FulfilmentService(ILogger<FulfilmentService> logger, IOrderBookService orderBook, DatabaseContext database)
-	{
-		_logger = logger;
-		_orderBook = orderBook;
-		_database = database;
-	}
+    public FulfilmentService(ILogger<FulfilmentService> logger, DatabaseContext database)
+    {
+        _logger = logger;
+        _database = database;
+    }
 
-	public Task Startup()
-	{
-		
-		// TODO Load unfilled order from database
-		return Task.CompletedTask;
-	}
+    public async Task<bool> FindFill(string ticker)
+    {
+        _logger.LogInformation("Finding fill for ticker {Ticker}", ticker);
+        var fillPair = await FindOrderFillPair(ticker);
+        if (fillPair == null)
+        {
+            _logger.LogInformation("No fill found for ticker {Ticker}", ticker);
+            return false;
+        }
 
-	public async Task FindFills(string ticker)
-	{
-		while (true)
-		{
-			OrderFillPair? fill = FindFirstFill(ticker);
-			if (fill == null)
-			{
-				_logger.LogInformation("No fill found for this ticker");
-				return;
-			}
+        //TODO: Use a transaction and add concurrency token to the OrderEntity and OrderFillEntity
+        
+        var buyOrder = fillPair.BuyOrder;
+        var sellOrder = fillPair.SellOrder;
+        int fillVolume = Math.Min(buyOrder.VolumeRemaining, sellOrder.VolumeRemaining);
+        
+        // Create order fill
+        var fill = new OrderFillEntity
+        {
+            Id = Guid.NewGuid(),
+            BuyOrderId = buyOrder.Id,
+            SellOrderId = sellOrder.Id,
+            Volume = fillVolume,
+            Price = buyOrder.Price,
+            Status = FillStatus.NotSettled,
+        };
+        _database.OrderFills.Add(fill);
 
-			var buyOrder = fill.BuyOrder;
-			var sellOrder = fill.SellOrder;
-			int volume = Math.Min(fill.BuyOrder.Volume, fill.SellOrder.Volume);
-			
-			
-			OrderFillEntity fillEntity = new OrderFillEntity
-			{
-				Id = Guid.NewGuid(),
-				BuyOrderId = buyOrder.Id,
-				SellOrderId = sellOrder.Id,
-				Volume = volume,
-				Price = buyOrder.Price,
-				Status = FillStatus.NotSettled,
-			};
-			
-			_database.OrderFills.Add(fillEntity);
-			await _database.SaveChangesAsync();
+        // Update buy order volume status
+        buyOrder.VolumeRemaining -= fillVolume;
+        if (buyOrder.VolumeRemaining <= 0)
+        {
+            buyOrder.Status = OrderStatus.Filled;
+        }
+        else
+        {
+            buyOrder.Status = OrderStatus.PartiallyFilled;
+        }
 
-			buyOrder.Volume -= volume;
-			sellOrder.Volume -= volume;
-			
-			if (buyOrder.Volume <= 0)
-			{
-				_orderBook.RemoveOrder(buyOrder);
-				// TODO update buy order status in DB 
-			}
-			
-			if (sellOrder.Volume <= 0)
-			{
-				_orderBook.RemoveOrder(sellOrder);
-				// TODO sell buy order status in DB 
-			}
-			
-			_logger.LogInformation("check after order update buy fill volume {}", buyOrder.Volume);
-			_logger.LogInformation("check after order update sell fill volume {}", sellOrder.Volume);
+        // Update sell order volume and status
+        sellOrder.VolumeRemaining -= fillVolume;
+        if (sellOrder.VolumeRemaining <= 0)
+        {
+            sellOrder.Status = OrderStatus.Filled;
+        }
+        else
+        {
+            sellOrder.Status = OrderStatus.PartiallyFilled;
+        }
 
-			return;
-		}
-	}
+        await _database.SaveChangesAsync();
+        
+        _logger.LogInformation("Fill found: Fill:{FillId}, Ticker:{Ticker}, Volume:{Volume}", fill.Id, ticker, fillVolume);
+        _logger.LogInformation("Buy order updated: Fill:{FillId}, Volume:{VolumeRemaining}, Status:{Status}", fill.Id, buyOrder.VolumeRemaining, buyOrder.Status);
+        _logger.LogInformation("Sell order updated: Fill:{FillId}, Volume:{VolumeRemaining}, Status:{Status}", fill.Id, sellOrder.VolumeRemaining, sellOrder.Status);
 
-	private OrderFillPair? FindFirstFill(string ticker)
-	{
-		var buyOrders = _orderBook.Orders
-			.Where(order => order.Ticker == ticker && order.OrderType == OrderType.Buy)
-			.OrderByDescending(order => order.Price)
-			.ToList();
+        return true;
+    }
 
-		var sellOrders = _orderBook.Orders
-		   .Where(order => order.Ticker == ticker && order.OrderType == OrderType.Sell)
-		   .OrderBy(order => order.Price)
-		   .ToList();
+    private async Task<OrderFillPair?> FindOrderFillPair(string ticker)
+    {
+        var orders = await _database.Orders
+            .Where(order => order.Ticker == ticker && (order.Status == OrderStatus.Unfilled || order.Status == OrderStatus.PartiallyFilled))
+            .ToListAsync();
 
-		foreach (var buy in buyOrders)
-		{
-			foreach (var sell in sellOrders)
-			{
-				if (buy.Price >= sell.Price && sell.Volume > 0 && buy.Volume > 0)
-				{
-					return new OrderFillPair() {BuyOrder = buy, SellOrder = sell};
-				}
-			}
-		}
-		return null;
-	}
+        var buyOrders = orders
+            .Where(order => order.OrderType == OrderType.Buy)
+            .OrderByDescending(order => order.Price)
+            .ToList();
+
+        var sellOrders = orders
+            .Where(order => order.OrderType == OrderType.Sell)
+            .OrderBy(order => order.Price)
+            .ToList();
+
+        foreach (var buy in buyOrders)
+        {
+            foreach (var sell in sellOrders)
+            {
+                if (buy.Price >= sell.Price)
+                {
+                    return new OrderFillPair(buy, sell);
+                }
+            }
+        }
+
+        return null;
+    }
 }
 
-public class OrderFillPair
+class OrderFillPair(OrderEntity buyOrder, OrderEntity sellOrder)
 {
-	public required ActiveOrder BuyOrder { get; set; }
-	public required ActiveOrder SellOrder { get; set; }
+    public OrderEntity BuyOrder { get; private set; } = buyOrder;
+    public OrderEntity SellOrder { get; private set; } = sellOrder;
 }

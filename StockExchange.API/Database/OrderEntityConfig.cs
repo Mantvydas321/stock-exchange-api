@@ -16,7 +16,8 @@ public class OrderEntityConfig : IEntityTypeConfiguration<OrderEntity>
 
         builder.Property(x => x.Expiration).IsRequired();
 
-        builder.Property(x => x.Volume).IsRequired();
+        builder.Property(x => x.VolumeRequested).IsRequired();
+        builder.Property(x => x.VolumeRemaining).IsRequired();
 
         builder.Property(x => x.Status)
             .HasConversion(new EnumToStringConverter<OrderStatus>())

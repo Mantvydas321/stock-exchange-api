@@ -19,15 +19,15 @@ public class UserService : IUserService
         if (user == null) return null;
         if (user.Identity?.IsAuthenticated != true) return null;
 
-        string UserId = user.Claims.First(e => e.Type == CustomClaimType.UserId).Value;
-        string Name = user.Claims.First(e => e.Type == CustomClaimType.Name).Value;
-        string Email = user.Claims.First(e => e.Type == CustomClaimType.Email).Value;
+        string userId = user.Claims.First(e => e.Type == CustomClaimType.UserId).Value;
+        string name = user.Claims.First(e => e.Type == CustomClaimType.Name).Value;
+        string email = user.Claims.First(e => e.Type == CustomClaimType.Email).Value;
 
         return new UserSession()
         {
-            Id = Guid.Parse(UserId),
-            Name = Name,
-            Email = Email,
+            Id = Guid.Parse(userId),
+            Name = name,
+            Email = email,
         };
     }
 }

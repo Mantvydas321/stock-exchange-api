@@ -34,8 +34,25 @@ public class UpdateOrderCommandHandler : IRequestHandler<UpdateOrderCommand>
         }
 
         if (request.Volume != null)
-            entity.Volume = (int)request.Volume;
+        {
+            //TODO: Do not allow to update volume below the volume already filled
+            entity.VolumeRequested = (int)request.Volume;
+            entity.VolumeRemaining = (int)request.Volume;
+    
+            // new order volume 100
+            // filled volume 50
+            // update order volume 25 (Should not be allowed)
+            
+            // new order volume 100
+            // filled volume 50
+            // update order volume 75 (Should be allowed)
+            
+            // new order volume 100
+            // filled volume 50
+            // update order volume 50 (Should be allowed)
 
+        }
+        
         if (request.Price != null)
             entity.Price = (decimal)request.Price;
 
