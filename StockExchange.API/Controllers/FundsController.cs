@@ -53,7 +53,11 @@ public class FundsController : ControllerBase
         {
             return Forbid();
         }
-    }
+		catch (WrongFundDepositAmountException)
+		{
+            return BadRequest();
+		}
+	}
 
     [HttpPut("withdraw")]
     [ProducesResponseType((int)HttpStatusCode.Created)]
@@ -73,6 +77,10 @@ public class FundsController : ControllerBase
         {
             return BadRequest();
         }
+		catch (WrongFundWithdrawAmountException)
+		{
+			return BadRequest();
+		}
 
-    }
+	}
 }

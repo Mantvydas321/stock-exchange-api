@@ -31,8 +31,15 @@ public class WithdrawFundsCommandHandler : IRequestHandler<WithdrawFundsCommand>
         {
             throw new InsuficientFundsException();
         }
+        if(request.Balance >= 0.01m)
+        {
+			userId.Balance -= request.Balance;
+        }
+        else
+        {
+			throw new WrongFundWithdrawAmountException();
+		}
 
-        userId.Balance -= request.Balance;
         await _database.SaveChangesAsync(cancellationToken);
     }
 }

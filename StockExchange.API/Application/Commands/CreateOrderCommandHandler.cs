@@ -1,4 +1,5 @@
 ﻿using MediatR;
+using Microsoft.EntityFrameworkCore;
 using StockExchange.API.Application.Data;
 using StockExchange.API.Application.Exceptions;
 using StockExchange.API.Database;
@@ -20,10 +21,53 @@ public class CreateOrderCommandHandler : IRequestHandler<CreateOrderCommand>
     public async Task Handle(CreateOrderCommand request, CancellationToken cancellationToken)
     {
         var user = _userService.GetCurrentUserSession();
-        if(user == null)
+        if (user == null)
         {
             throw new UserUnauthenticatedException();
         }
+
+        if (request.Volume <= 0)
+        {
+            throw new OrderVolumeTooLowException();
+        }
+
+        if (request.Price <= 0.0m)
+        {
+            throw new OrderPriceTooLowException();
+        }
+
+        var time = request.Expiration - DateTime.UtcNow;
+        if (time < TimeSpan.FromMinutes(1))
+        {
+            throw new UnderAMinuteException();
+        }
+
+        if (time > TimeSpan.FromDays(30))
+        {
+            throw new OverAMonthException();
+        }
+
+        if (request.OrderType == OrderType.Buy)
+        {
+            var userDb = await _database.Users.FirstAsync(e => e.Id == user.Id, cancellationToken);
+            var priceSum = request.Price * request.Volume;
+            if (userDb.Balance < priceSum)
+            {
+                throw new NotEnoughBalanceException();
+            }
+        }
+
+        if (request.OrderType == OrderType.Sell)
+        {
+            var stockInventory = await _database.StockInventory
+                .FirstOrDefaultAsync(e => e.UserId == user.Id, cancellationToken);
+
+            if (stockInventory == null || stockInventory.Count < request.Volume)
+            {
+                throw new InsuficientStockException(request.Ticker);
+            }
+        }
+
         var orderId = Guid.NewGuid();
         var entityHistory = new OrderEntity
         {
