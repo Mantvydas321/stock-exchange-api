@@ -55,7 +55,10 @@ namespace StockExchange.API.Migrations
                     b.Property<Guid>("UserId")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<int>("Volume")
+                    b.Property<int>("VolumeRemaining")
+                        .HasColumnType("int");
+
+                    b.Property<int>("VolumeRequested")
                         .HasColumnType("int");
 
                     b.HasKey("Id");

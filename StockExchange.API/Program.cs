@@ -25,11 +25,11 @@ builder.Services.AddControllers();
 // Add services
 builder.Services.AddTransient<IUserService, UserService>();
 builder.Services.AddTransient<IFulfilmentService, FulfilmentService>();
-builder.Services.AddSingleton<IOrderBookService, OrderBookService>();
+builder.Services.AddTransient<IStockService, StockService>();
 builder.Services.AddHttpContextAccessor();
 
 // Add background task
-builder.Services.AddHostedService<MyBackgroundTask>();
+builder.Services.AddHostedService<FulfilmentTask>();
 
 // Add authentication
 builder.Services

@@ -12,13 +12,11 @@ public class CancelOrderCommandHandler : IRequestHandler<CancelOrderCommand>
 {
     private readonly DatabaseContext _database;
     private readonly IUserService _userService;
-    private readonly IOrderBookService _orderBook;
 
-    public CancelOrderCommandHandler(DatabaseContext database, IUserService userService, IOrderBookService orderBook)
+    public CancelOrderCommandHandler(DatabaseContext database, IUserService userService)
     {
         _database = database;
         _userService = userService;
-        _orderBook = orderBook;
     }
 
     public async Task Handle(CancelOrderCommand request, CancellationToken cancellationToken)

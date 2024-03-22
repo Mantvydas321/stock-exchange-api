@@ -37,7 +37,8 @@ public class OrderBooksQueryHandler : IRequestHandler<OrderBooksQuery, List<Orde
             OrderData orderData = new OrderData()
             {
                 Id = order.Id,
-                Volume = order.Volume,
+                VolumeRemaining = order.VolumeRemaining,
+                VolumeRequested = order.VolumeRequested,
                 Price = order.Price,
                 Expiration = order.Expiration,
                 Status = order.Status,
