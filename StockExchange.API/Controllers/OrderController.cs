@@ -7,6 +7,7 @@ using StockExchange.API.Application.Queries;
 using StockExchange.API.Database;
 using System.Net;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http.HttpResults;
 
 namespace StockExchange.API.Controllers;
 
@@ -48,9 +49,6 @@ public class OrderController : ControllerBase
     {
         try
         {
-            var username = HttpContext.User.Claims.FirstOrDefault(c => c.Type == CustomClaimType.Name);
-            _logger.LogInformation("username {}", username);
-
             var order = await _mediator.Send(new OrderQuery() { OrderId = orderId });
             return Ok(order);
         }
@@ -58,11 +56,14 @@ public class OrderController : ControllerBase
         {
             return Forbid();
         }
-        catch (OrderIsNotYoursException) 
+        catch (OrderIsNotYoursException)
         {
             return Forbid();
         }
-
+        catch (OrderNotFoundException)
+        {
+            return NotFound();
+        }
     }
 
     [HttpPost]
@@ -78,6 +79,30 @@ public class OrderController : ControllerBase
         catch (UserUnauthenticatedException)
         {
             return Forbid();
+        }
+        catch (OrderVolumeTooLowException)
+        {
+            return BadRequest();
+        }
+        catch (OrderPriceTooLowException)
+        {
+            return BadRequest();
+        }
+        catch (UnderAMinuteException)
+        {
+            return BadRequest();
+        }
+        catch (OverAMonthException)
+        {
+            return BadRequest();
+        }
+        catch (NotEnoughBalanceException)
+        {
+            return BadRequest();
+        }
+        catch (InsuficientStockException)
+        {
+            return BadRequest();
         }
     }
 
@@ -137,7 +162,5 @@ public class OrderController : ControllerBase
         {
             return Forbid();
         }
-
     }
-
 }

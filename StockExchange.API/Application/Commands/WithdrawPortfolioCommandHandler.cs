@@ -35,6 +35,10 @@ public class WithdrawPortfolioCommandHandler : IRequestHandler<WithdrawPortfolio
         {
             throw new InsufficientStockQuantityException();
         }
+        if(request.Count <= 0)
+        {
+            throw new WrongPortfolioWithdrawAmountException();
+        }
         stockInventory.Count -= request.Count;
 
         await _database.SaveChangesAsync(cancellationToken);

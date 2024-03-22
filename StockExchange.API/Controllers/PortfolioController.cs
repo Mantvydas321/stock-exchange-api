@@ -51,8 +51,12 @@ public class PortfolioController : ControllerBase
         {
             return Forbid();
         }
+		catch (WrongPortfolioDepositAmountException)
+		{
+			return BadRequest();
+		}
 
-    }
+	}
 
     [HttpPut("withdraw")]
     [ProducesResponseType((int)HttpStatusCode.Created)]
@@ -76,5 +80,9 @@ public class PortfolioController : ControllerBase
         {
             return BadRequest();
         }
-    }
+		catch (WrongPortfolioWithdrawAmountException)
+		{
+			return BadRequest();
+		}
+	}
 }

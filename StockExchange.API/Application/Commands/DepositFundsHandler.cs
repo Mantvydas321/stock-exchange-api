@@ -24,20 +24,17 @@ public class DepositFundsHandler : IRequestHandler<DepositFundsCommand>
         {
             throw new UserUnauthenticatedException();
         }
-        var existingUser = await _database.Users
-               .FirstOrDefaultAsync(s => s.Id == user.Id, cancellationToken);
 
-        if (existingUser != null)
+        var existingUser = await _database.Users
+            .FirstAsync(s => s.Id == user.Id, cancellationToken);
+        
+        if (request.Balance >= 0.01m)
         {
             existingUser.Balance += request.Balance;
         }
         else
         {
-            var entity = new UserEntity
-            {
-                Balance = request.Balance,
-            };
-            _database.Users.Add(entity);
+            throw new WrongFundDepositAmountException();
         }
 
         await _database.SaveChangesAsync(cancellationToken);
