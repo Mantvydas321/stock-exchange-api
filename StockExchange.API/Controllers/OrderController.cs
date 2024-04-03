@@ -8,6 +8,7 @@ using StockExchange.API.Database;
 using System.Net;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http.HttpResults;
+using StockExchange.API.Application.Data;
 
 namespace StockExchange.API.Controllers;
 
@@ -26,8 +27,8 @@ public class OrderController : ControllerBase
     }
 
     [HttpGet]
-    [ProducesResponseType(typeof(List<OrderEntity>), (int)HttpStatusCode.OK)]
-    [ProducesResponseType((int)HttpStatusCode.BadRequest)]
+    [ProducesResponseType(typeof(List<OrderData>), (int)HttpStatusCode.OK)]
+    [ProducesResponseType((int)HttpStatusCode.Forbidden)]
     public async Task<IActionResult> List([FromQuery] OrdersQuery query)
     {
         try
@@ -42,9 +43,9 @@ public class OrderController : ControllerBase
     }
 
     [HttpGet("{orderId:guid}")]
-    [ProducesResponseType(typeof(OrderEntity), (int)HttpStatusCode.OK)]
+    [ProducesResponseType(typeof(OrderData), (int)HttpStatusCode.OK)]
     [ProducesResponseType((int)HttpStatusCode.NotFound)]
-    [ProducesResponseType((int)HttpStatusCode.BadRequest)]
+    [ProducesResponseType((int)HttpStatusCode.Forbidden)]
     public async Task<IActionResult> GetOrder(Guid orderId)
     {
         try
@@ -68,13 +69,14 @@ public class OrderController : ControllerBase
 
     [HttpPost]
     [ProducesResponseType((int)HttpStatusCode.Created)]
+    [ProducesResponseType((int)HttpStatusCode.Forbidden)]
     [ProducesResponseType((int)HttpStatusCode.BadRequest)]
     public async Task<IActionResult> Create([FromBody] CreateOrderCommand command)
     {
         try
         {
-            await _mediator.Send(command);
-            return Created();
+            var id = await _mediator.Send(command);
+            return Created("/api/v1/orders/" + id, null);
         }
         catch (UserUnauthenticatedException)
         {
@@ -108,7 +110,8 @@ public class OrderController : ControllerBase
 
     [HttpPut("{orderId}")]
     [ProducesResponseType(typeof(string), (int)HttpStatusCode.OK)]
-    [ProducesResponseType((int)HttpStatusCode.NoContent)]
+    [ProducesResponseType((int)HttpStatusCode.Forbidden)]
+    [ProducesResponseType((int)HttpStatusCode.NotFound)]
     public async Task<IActionResult> Update(Guid orderId, UpdateOrderCommand command)
     {
         command.OrderId = orderId;
@@ -132,8 +135,9 @@ public class OrderController : ControllerBase
     }
 
     [HttpPut("{orderId}/cancel")]
-    [ProducesResponseType(typeof(string), (int)HttpStatusCode.OK)]
-    [ProducesResponseType((int)HttpStatusCode.NoContent)]
+    [ProducesResponseType((int)HttpStatusCode.OK)]
+    [ProducesResponseType((int)HttpStatusCode.Forbidden)]
+    [ProducesResponseType((int)HttpStatusCode.BadRequest)]
     public async Task<IActionResult> Cancel(Guid orderId)
     {
         try
@@ -150,13 +154,9 @@ public class OrderController : ControllerBase
         {
             return NotFound();
         }
-        catch (OrderIsFilledException)
+        catch (InvalidOrderStatusException)
         {
-            return Forbid();
-        }
-        catch (OrderIsPartiallyFilledException)
-        {
-            return Forbid();
+            return BadRequest();
         }
         catch (OrderIsNotYoursException)
         {

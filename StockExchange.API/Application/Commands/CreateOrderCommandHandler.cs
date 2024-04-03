@@ -7,7 +7,7 @@ using StockExchange.API.Services;
 
 namespace StockExchange.API.Application.Commands;
 
-public class CreateOrderCommandHandler : IRequestHandler<CreateOrderCommand>
+public class CreateOrderCommandHandler : IRequestHandler<CreateOrderCommand, Guid>
 {
     private readonly DatabaseContext _database;
     private readonly IUserService _userService;
@@ -18,7 +18,7 @@ public class CreateOrderCommandHandler : IRequestHandler<CreateOrderCommand>
         _userService = userService;
     }
 
-    public async Task Handle(CreateOrderCommand request, CancellationToken cancellationToken)
+    public async Task<Guid> Handle(CreateOrderCommand request, CancellationToken cancellationToken)
     {
         var user = _userService.GetCurrentUserSession();
         if (user == null)
@@ -75,7 +75,7 @@ public class CreateOrderCommandHandler : IRequestHandler<CreateOrderCommand>
             Price = request.Price,
             Expiration = request.Expiration,
             Ticker = request.Ticker,
-            Status = OrderStatus.Unfilled,
+            Status = OrderStatus.Active,
             OrderType = request.OrderType,
             VolumeRequested = request.Volume,
             VolumeRemaining = request.Volume,
@@ -85,5 +85,7 @@ public class CreateOrderCommandHandler : IRequestHandler<CreateOrderCommand>
         };
         _database.Orders.Add(entityHistory);
         await _database.SaveChangesAsync(cancellationToken);
+
+        return orderId;
     }
 }

@@ -23,8 +23,9 @@ public class FundsController : ControllerBase
     }
 
     [HttpGet()]
-    [ProducesResponseType(typeof(FundData),(int)HttpStatusCode.OK)]
+    [ProducesResponseType(typeof(FundData), (int)HttpStatusCode.OK)]
     [ProducesResponseType((int)HttpStatusCode.NoContent)]
+    [ProducesResponseType((int)HttpStatusCode.Forbidden)]
     public async Task<IActionResult> GetFunds()
     {
         try
@@ -36,40 +37,41 @@ public class FundsController : ControllerBase
         {
             return Forbid();
         }
-
     }
-    
+
     [HttpPut("deposit")]
-    [ProducesResponseType((int)HttpStatusCode.Created)]
-    [ProducesResponseType((int)HttpStatusCode.NoContent)]
+    [ProducesResponseType((int)HttpStatusCode.OK)]
+    [ProducesResponseType((int)HttpStatusCode.BadRequest)]
+    [ProducesResponseType((int)HttpStatusCode.Forbidden)]
     public async Task<IActionResult> Deposit(DepositFundsCommand command)
     {
         try
         {
             await _mediator.Send(command);
-            return Created();
+            return Ok();
         }
         catch (UserUnauthenticatedException)
         {
             return Forbid();
         }
-		catch (WrongFundDepositAmountException)
-		{
+        catch (WrongFundDepositAmountException)
+        {
             return BadRequest();
-		}
-	}
+        }
+    }
 
     [HttpPut("withdraw")]
-    [ProducesResponseType((int)HttpStatusCode.Created)]
-    [ProducesResponseType((int)HttpStatusCode.NoContent)]
+    [ProducesResponseType((int)HttpStatusCode.OK)]
+    [ProducesResponseType((int)HttpStatusCode.BadRequest)]
+    [ProducesResponseType((int)HttpStatusCode.Forbidden)]
     public async Task<IActionResult> Withdraw(WithdrawFundsCommand command)
     {
         try
         {
             await _mediator.Send(command);
-            return Created();
+            return Ok();
         }
-        catch(UserUnauthenticatedException) 
+        catch (UserUnauthenticatedException)
         {
             return Forbid();
         }
@@ -77,10 +79,9 @@ public class FundsController : ControllerBase
         {
             return BadRequest();
         }
-		catch (WrongFundWithdrawAmountException)
-		{
-			return BadRequest();
-		}
-
-	}
+        catch (WrongFundWithdrawAmountException)
+        {
+            return BadRequest();
+        }
+    }
 }

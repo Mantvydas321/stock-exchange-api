@@ -26,7 +26,7 @@ public class WithdrawPortfolioCommandHandler : IRequestHandler<WithdrawPortfolio
             throw new UserUnauthenticatedException();
         }
 
-        var stockInventory = await _database.StockInventory.FirstOrDefaultAsync(p => p.Ticker == request.Ticker && p.UserId == user.Id);
+        var stockInventory = await _database.StockInventory.FirstOrDefaultAsync(p => p.Ticker == request.Ticker && p.UserId == user.Id, cancellationToken: cancellationToken);
         if (stockInventory == null)
         {
             throw new StockItemNotFoundException(request.Ticker);
@@ -36,10 +36,13 @@ public class WithdrawPortfolioCommandHandler : IRequestHandler<WithdrawPortfolio
         {
             throw new InsufficientStockQuantityException();
         }
+
         if(request.Count <= 0)
         {
             throw new WrongPortfolioWithdrawAmountException();
         }
+
+        // Withdraw the stock from the user's portfolio
         stockInventory.Count -= request.Count;
 
 		var transactionId = Guid.NewGuid();

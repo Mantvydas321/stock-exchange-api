@@ -17,7 +17,7 @@ public class FulfilmentTask : BackgroundService
     {
         await Task.Delay(TimeSpan.FromSeconds(5), stoppingToken);
         _logger.LogInformation(" FulfilmentTask is starting");
-        
+
         while (!stoppingToken.IsCancellationRequested)
         {
             try
@@ -40,7 +40,7 @@ public class FulfilmentTask : BackgroundService
         using var scope = _serviceProvider.CreateScope();
         var stockService = scope.ServiceProvider.GetRequiredService<IStockService>();
         var fulfilmentService = scope.ServiceProvider.GetRequiredService<IFulfilmentService>();
-        
+
         // For each ticker
         foreach (var ticker in await stockService.GetTickers())
         {
@@ -49,6 +49,5 @@ public class FulfilmentTask : BackgroundService
             {
             }
         }
-        
     }
 }

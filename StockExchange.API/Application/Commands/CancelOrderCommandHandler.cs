@@ -34,25 +34,17 @@ public class CancelOrderCommandHandler : IRequestHandler<CancelOrderCommand>
             throw new OrderNotFoundException(request.Id);
         }
 
-        if(entity.Status == OrderStatus.Filled)
+        if(entity.Status != OrderStatus.Active)
         {
-            throw new OrderIsFilledException(request.Id);
+            throw new InvalidOrderStatusException(request.Id, entity.Status);
         }
-
-        if(entity.Status == OrderStatus.PartiallyFilled)
-        {
-            throw new OrderIsPartiallyFilledException(request.Id);
-        }
-
-        if(entity.Status == OrderStatus.Unfilled)
-        {
-            entity.Status = OrderStatus.Cancelled;
-        }
-
+        
         if(user.Id != entity.UserId)
         {
             throw new OrderIsNotYoursException(entity.Id);
         }
+
+        entity.Status = OrderStatus.Cancelled;
         await _database.SaveChangesAsync(cancellationToken);
     }
 }

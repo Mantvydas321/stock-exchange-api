@@ -1,4 +1,6 @@
-﻿namespace StockExchange.API.Database;
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace StockExchange.API.Database;
 
 public class UserEntity
 {
@@ -19,4 +21,7 @@ public class UserEntity
     public List<BalanceTransactionEntity> FromBalanceTransactions { get; set; } = new();
 
     public List<BalanceTransactionEntity> ToBalanceTransactions { get; set; } = new();
+    
+    [Timestamp]
+    public byte[] Version { get; set; }
 }

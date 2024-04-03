@@ -28,17 +28,17 @@ public class StockController : ControllerBase
     }
 
     [HttpGet]
-    [ProducesResponseType(typeof(List<StockData>),(int)HttpStatusCode.OK)]
+    [ProducesResponseType(typeof(List<StockData>), (int)HttpStatusCode.OK)]
     [ProducesResponseType((int)HttpStatusCode.BadRequest)]
     public async Task<IActionResult> ListStocks([FromQuery] StocksQuery query)
     {
         var stocks = await _mediator.Send(query);
         return Ok(stocks);
     }
-    
+
     [HttpGet("{ticker}")]
     [ProducesResponseType(typeof(StockData), (int)HttpStatusCode.OK)]
-    [ProducesResponseType((int)HttpStatusCode.BadRequest)]
+    [ProducesResponseType((int)HttpStatusCode.NotFound)]
     public async Task<IActionResult> GetStock(string ticker)
     {
         try
@@ -51,11 +51,11 @@ public class StockController : ControllerBase
             return NotFound();
         }
     }
-    
+
     [HttpGet("{ticker}/orders")]
-    [ProducesResponseType(typeof(OrderData), (int)HttpStatusCode.OK)]
-    [ProducesResponseType((int)HttpStatusCode.NoContent)]
-    public async Task<IActionResult> GetOrderBook([FromRoute]string ticker, [FromQuery]  OrderBooksQuery query)
+    [ProducesResponseType(typeof(List<OrderData>), (int)HttpStatusCode.OK)]
+    [ProducesResponseType((int)HttpStatusCode.Forbidden)]
+    public async Task<IActionResult> GetOrderBook([FromRoute] string ticker, [FromQuery] OrderBooksQuery query)
     {
         try
         {
