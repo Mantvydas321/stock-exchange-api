@@ -12,7 +12,7 @@ using StockExchange.API.Database;
 namespace StockExchange.API.Migrations
 {
     [DbContext(typeof(DatabaseContext))]
-    [Migration("20240403111453_init")]
+    [Migration("20240403115445_init")]
     partial class init
     {
         /// <inheritdoc />
@@ -47,8 +47,9 @@ namespace StockExchange.API.Migrations
                     b.Property<Guid?>("ToUserId")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<int>("Type")
-                        .HasColumnType("int");
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
 
@@ -215,8 +216,9 @@ namespace StockExchange.API.Migrations
                     b.Property<Guid?>("ToUserId")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<int>("Type")
-                        .HasColumnType("int");
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("Volume")
                         .HasColumnType("int");

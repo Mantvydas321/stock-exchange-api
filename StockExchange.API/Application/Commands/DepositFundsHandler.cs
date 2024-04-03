@@ -28,15 +28,8 @@ public class DepositFundsHandler : IRequestHandler<DepositFundsCommand>
 
         var existingUser = await _database.Users
             .FirstAsync(s => s.Id == user.Id, cancellationToken);
-        
-        if (request.Balance >= 0.01m)
-        {
+
             existingUser.Balance += request.Balance;
-        }
-        else
-        {
-            throw new WrongFundDepositAmountException();
-        }
 
         var transactionId = Guid.NewGuid();
 		var entity = new BalanceTransactionEntity

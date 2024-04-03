@@ -44,8 +44,9 @@ namespace StockExchange.API.Migrations
                     b.Property<Guid?>("ToUserId")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<int>("Type")
-                        .HasColumnType("int");
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
 
@@ -212,8 +213,9 @@ namespace StockExchange.API.Migrations
                     b.Property<Guid?>("ToUserId")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<int>("Type")
-                        .HasColumnType("int");
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("Volume")
                         .HasColumnType("int");

@@ -134,7 +134,7 @@ namespace StockExchange.API.Migrations
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    Type = table.Column<int>(type: "int", nullable: false),
+                    Type = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     FromUserId = table.Column<Guid>(type: "uniqueidentifier", nullable: true),
                     ToUserId = table.Column<Guid>(type: "uniqueidentifier", nullable: true),
                     FillId = table.Column<Guid>(type: "uniqueidentifier", nullable: true),
@@ -169,7 +169,7 @@ namespace StockExchange.API.Migrations
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    Type = table.Column<int>(type: "int", nullable: false),
+                    Type = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     Ticker = table.Column<string>(type: "nvarchar(450)", nullable: false),
                     FromUserId = table.Column<Guid>(type: "uniqueidentifier", nullable: true),
                     ToUserId = table.Column<Guid>(type: "uniqueidentifier", nullable: true),

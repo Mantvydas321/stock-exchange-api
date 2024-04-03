@@ -1,10 +1,27 @@
+using Microsoft.EntityFrameworkCore;
+using StockExchange.API.Database;
+
 namespace StockExchange.API.Services;
 
 public class StockService : IStockService
 {
-    public Task<List<string>> GetTickers()
+	private readonly DatabaseContext _database;
+
+	public StockService(DatabaseContext database)
+	{
+		_database = database;
+	}
+
+	public async Task<List<string>> GetTickers()
     {
-        //TODO: Read tickers from a database
-        return Task.FromResult(new List<string>() { "EQNR" });
-    }
+		List<StockEntity> tickers = await _database.Stocks.ToListAsync();
+		List<string> tickerSymbols = new List<string>();
+
+		foreach (var ticker in tickers)
+		{
+			tickerSymbols.Add(ticker.Ticker);
+		}
+
+		return tickerSymbols;
+	}
 }

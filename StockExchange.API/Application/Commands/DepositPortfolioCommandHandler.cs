@@ -42,10 +42,6 @@ public class DepositPortfolioCommandHandler : IRequestHandler<DepositPortfolioCo
             };
             _database.StockInventory.Add(entity);
         }
-        if(request.Count <= 0)
-        {
-            throw new WrongPortfolioDepositAmountException();
-        }
 
         var transactionId = Guid.NewGuid();
         var stockTransactionEntity = new StockTransactionEntity

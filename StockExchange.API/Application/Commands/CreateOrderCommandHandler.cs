@@ -26,16 +26,6 @@ public class CreateOrderCommandHandler : IRequestHandler<CreateOrderCommand, Gui
             throw new UserUnauthenticatedException();
         }
 
-        if (request.Volume <= 0)
-        {
-            throw new OrderVolumeTooLowException();
-        }
-
-        if (request.Price <= 0.0m)
-        {
-            throw new OrderPriceTooLowException();
-        }
-
         var time = request.Expiration - DateTime.UtcNow;
         if (time < TimeSpan.FromMinutes(1))
         {

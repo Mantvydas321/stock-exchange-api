@@ -1,5 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
+using StockExchange.API.Application.Data;
 
 namespace StockExchange.API.Database;
 
@@ -10,14 +12,15 @@ public class StockTransactionEntityConfig : IEntityTypeConfiguration<StockTransa
 		builder.HasKey(t => t.Id);
 		builder.Property(t => t.Id).IsRequired();
 
-		builder.Property(t => t.Type).IsRequired();
-
 		builder.Property(t => t.Volume).IsRequired();
 
 		builder.Property(t => t.CreatedDate).IsRequired();
 
 		builder.Property(t => t.FillId).IsRequired(false);
 
+		builder.Property(x => x.Type)
+			.HasConversion(new EnumToStringConverter<TransactionType>())
+			.IsRequired();
 
 		builder
 			.HasOne<StockEntity>(e => e.Stock)

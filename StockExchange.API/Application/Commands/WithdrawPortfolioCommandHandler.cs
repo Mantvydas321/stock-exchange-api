@@ -37,11 +37,6 @@ public class WithdrawPortfolioCommandHandler : IRequestHandler<WithdrawPortfolio
             throw new InsufficientStockQuantityException();
         }
 
-        if(request.Count <= 0)
-        {
-            throw new WrongPortfolioWithdrawAmountException();
-        }
-
         // Withdraw the stock from the user's portfolio
         stockInventory.Count -= request.Count;
 
