@@ -25,10 +25,10 @@ public class FulfilmentService : IFulfilmentService
             return false;
         }
 
-        //TODO: Use a transaction and add concurrency token to the OrderEntity and OrderFillEntity
-        
-        var buyOrder = fillPair.BuyOrder;
-        var sellOrder = fillPair.SellOrder;
+        await using var transaction = await _database.Database.BeginTransactionAsync();
+
+        var buyOrder = await _database.Orders.FirstAsync(e => e.Id == fillPair.BuyOrderId);
+        var sellOrder =  await _database.Orders.FirstAsync(e => e.Id == fillPair.SellOrderId);
         int fillVolume = Math.Min(buyOrder.VolumeRemaining, sellOrder.VolumeRemaining);
         
         // Create order fill
@@ -48,25 +48,18 @@ public class FulfilmentService : IFulfilmentService
         buyOrder.VolumeRemaining -= fillVolume;
         if (buyOrder.VolumeRemaining <= 0)
         {
-            buyOrder.Status = OrderStatus.Filled;
-        }
-        else
-        {
-            buyOrder.Status = OrderStatus.PartiallyFilled;
+            buyOrder.Status = OrderStatus.Completed;
         }
 
         // Update sell order volume and status
         sellOrder.VolumeRemaining -= fillVolume;
         if (sellOrder.VolumeRemaining <= 0)
         {
-            sellOrder.Status = OrderStatus.Filled;
-        }
-        else
-        {
-            sellOrder.Status = OrderStatus.PartiallyFilled;
+            sellOrder.Status = OrderStatus.Completed;
         }
 
         await _database.SaveChangesAsync();
+        await transaction.CommitAsync();
         
         _logger.LogInformation("Fill found: Fill:{FillId}, Ticker:{Ticker}, Volume:{Volume}", fill.Id, ticker, fillVolume);
         _logger.LogInformation("Buy order updated: Fill:{FillId}, Volume:{VolumeRemaining}, Status:{Status}", fill.Id, buyOrder.VolumeRemaining, buyOrder.Status);
@@ -78,7 +71,8 @@ public class FulfilmentService : IFulfilmentService
     private async Task<OrderFillPair?> FindOrderFillPair(string ticker)
     {
         var orders = await _database.Orders
-            .Where(order => order.Ticker == ticker && (order.Status == OrderStatus.Unfilled || order.Status == OrderStatus.PartiallyFilled))
+            .AsNoTracking()
+            .Where(order => order.Ticker == ticker && order.Status == OrderStatus.Active && order.Expiration > DateTime.UtcNow)
             .ToListAsync();
 
         var buyOrders = orders
@@ -97,7 +91,7 @@ public class FulfilmentService : IFulfilmentService
             {
                 if (buy.Price >= sell.Price)
                 {
-                    return new OrderFillPair(buy, sell);
+                    return new OrderFillPair(buy.Id, sell.Id);
                 }
             }
         }
@@ -106,8 +100,8 @@ public class FulfilmentService : IFulfilmentService
     }
 }
 
-class OrderFillPair(OrderEntity buyOrder, OrderEntity sellOrder)
+class OrderFillPair(Guid buyOrderId, Guid sellOrderId)
 {
-    public OrderEntity BuyOrder { get; private set; } = buyOrder;
-    public OrderEntity SellOrder { get; private set; } = sellOrder;
+    public Guid BuyOrderId { get; private set; } = buyOrderId;
+    public Guid SellOrderId { get; private set; } = sellOrderId;
 }

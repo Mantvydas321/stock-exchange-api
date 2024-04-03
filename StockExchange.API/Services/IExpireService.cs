@@ -2,5 +2,5 @@
 
 public interface IExpireService
 {
-	public Task<bool> FindExpiredOrder();
+	public Task FindExpiredOrder();
 }

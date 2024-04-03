@@ -1,4 +1,6 @@
-﻿namespace StockExchange.API.Database;
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace StockExchange.API.Database;
 
 public class StockInventoryEntity
 {
@@ -9,4 +11,7 @@ public class StockInventoryEntity
     public StockEntity Stock { get; set; }
     
     public int Count { get; set; }
+    
+    [Timestamp]
+    public byte[] Version { get; set; }
 }

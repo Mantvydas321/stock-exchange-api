@@ -5,6 +5,7 @@ using StockExchange.API.Application.Exceptions;
 using StockExchange.API.Application.Queries;
 using System.Net;
 using Microsoft.AspNetCore.Authorization;
+using StockExchange.API.Application.Data;
 
 namespace StockExchange.API.Controllers;
 
@@ -21,8 +22,8 @@ public class PortfolioController : ControllerBase
     }
 
     [HttpGet]
-    [ProducesResponseType((int)HttpStatusCode.OK)]
-    [ProducesResponseType((int)HttpStatusCode.NoContent)]
+    [ProducesResponseType(typeof(List<PortfolioData>), (int)HttpStatusCode.OK)]
+    [ProducesResponseType((int)HttpStatusCode.Forbidden)]
     public async Task<IActionResult> GetPortfolio()
     {
         try
@@ -30,43 +31,43 @@ public class PortfolioController : ControllerBase
             var portfolio = await _mediator.Send(new PortfolioQuery());
             return Ok(portfolio);
         }
-        catch(UserUnauthenticatedException)
+        catch (UserUnauthenticatedException)
         {
             return Forbid();
         }
-
     }
 
     [HttpPut("deposit")]
-    [ProducesResponseType((int)HttpStatusCode.Created)]
-    [ProducesResponseType((int)HttpStatusCode.NoContent)]
+    [ProducesResponseType((int)HttpStatusCode.OK)]
+    [ProducesResponseType((int)HttpStatusCode.Forbidden)]
+    [ProducesResponseType((int)HttpStatusCode.BadRequest)]
     public async Task<IActionResult> Deposit(DepositPortfolioCommand command)
     {
         try
         {
             await _mediator.Send(command);
-            return Created();
+            return Ok();
         }
-        catch(UserUnauthenticatedException)
+        catch (UserUnauthenticatedException)
         {
             return Forbid();
         }
-		catch (WrongPortfolioDepositAmountException)
-		{
-			return BadRequest();
-		}
-
-	}
+        catch (WrongPortfolioDepositAmountException)
+        {
+            return BadRequest();
+        }
+    }
 
     [HttpPut("withdraw")]
-    [ProducesResponseType((int)HttpStatusCode.Created)]
-    [ProducesResponseType((int)HttpStatusCode.NoContent)]
+    [ProducesResponseType((int)HttpStatusCode.OK)]
+    [ProducesResponseType((int)HttpStatusCode.Forbidden)]
+    [ProducesResponseType((int)HttpStatusCode.BadRequest)]
     public async Task<IActionResult> Withdraw(WithdrawPortfolioCommand command)
     {
         try
         {
             await _mediator.Send(command);
-            return Created();
+            return Ok();
         }
         catch (UserUnauthenticatedException)
         {
@@ -80,9 +81,9 @@ public class PortfolioController : ControllerBase
         {
             return BadRequest();
         }
-		catch (WrongPortfolioWithdrawAmountException)
-		{
-			return BadRequest();
-		}
-	}
+        catch (WrongPortfolioWithdrawAmountException)
+        {
+            return BadRequest();
+        }
+    }
 }

@@ -2,9 +2,8 @@
 
 public enum OrderStatus
 {
-    Filled,
-    Unfilled,
-    PartiallyFilled,
+    Active,
     Cancelled,
-    Expired
+    Expired,
+    Completed
 }

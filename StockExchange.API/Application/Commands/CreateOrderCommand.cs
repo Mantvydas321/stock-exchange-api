@@ -3,7 +3,7 @@ using StockExchange.API.Application.Data;
 
 namespace StockExchange.API.Application.Commands;
 
-public class CreateOrderCommand : IRequest
+public class CreateOrderCommand : IRequest<Guid>
 {
     public OrderType OrderType { get; set; }
     public int Volume { get; set; }

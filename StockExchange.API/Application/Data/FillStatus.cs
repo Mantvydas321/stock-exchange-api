@@ -2,7 +2,7 @@
 
 public enum FillStatus
 {
-	Setlled,
+	Settled,
 	Cancelled,
 	NotSettled
 }

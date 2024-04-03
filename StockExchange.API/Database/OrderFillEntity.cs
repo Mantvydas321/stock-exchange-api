@@ -1,4 +1,5 @@
-﻿using StockExchange.API.Application.Data;
+﻿using System.ComponentModel.DataAnnotations;
+using StockExchange.API.Application.Data;
 
 namespace StockExchange.API.Database;
 
@@ -19,4 +20,7 @@ public class OrderFillEntity
     public List<StockTransactionEntity>? StockTransactions { get; set; }
 
     public List<BalanceTransactionEntity>? BalanceTransactions { get; set;}
+    
+    [Timestamp]
+    public byte[] Version { get; set; }
 }

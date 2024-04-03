@@ -15,22 +15,24 @@ namespace StockExchange.API.Services
 			_logger = logger;
 		}
 
-		public async Task<bool> FindExpiredOrder()
+		public async Task FindExpiredOrder()
 		{
-			var order = await _database.Orders.OrderBy(e => e.Expiration).FirstOrDefaultAsync(e => e.Status == OrderStatus.Unfilled || e.Status == OrderStatus.PartiallyFilled);
-			if(order == null)
+			var orders = await _database.Orders
+				.Where(e => e.Status == OrderStatus.Active && e.Expiration < DateTime.UtcNow)
+				.ToListAsync();
+
+			if(orders.Count == 0)
 			{
 				_logger.LogInformation("No expired order found");
-				return false;
 			}
 
-			if (order.Expiration < DateTime.UtcNow)
+			foreach (var order in orders)
 			{
 				order.Status = OrderStatus.Expired;
+				_logger.LogInformation("Status on order {} has been changed to Expired", order.Id);
 			}
-			_logger.LogInformation("Stauts on order {} has been changed to Expired", order.Id);
+
 			await _database.SaveChangesAsync();
-			return true;
 		}
 	}
 }

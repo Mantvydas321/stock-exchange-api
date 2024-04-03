@@ -26,12 +26,13 @@ public class WithdrawFundsCommandHandler : IRequestHandler<WithdrawFundsCommand>
             throw new UserUnauthenticatedException();
         }
 
-        var userId = await _database.Users.FirstOrDefaultAsync(s => s.Id == user.Id);
+        var userId = await _database.Users.FirstAsync(s => s.Id == user.Id, cancellationToken: cancellationToken);
 
         if (userId.Balance < request.Balance)
         {
             throw new InsuficientFundsException();
         }
+
         if(request.Balance >= 0.01m)
         {
 			userId.Balance -= request.Balance;
