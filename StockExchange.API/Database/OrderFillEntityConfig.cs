@@ -20,6 +20,8 @@ public class OrderFillEntityConfig : IEntityTypeConfiguration<OrderFillEntity>
             .HasConversion(new EnumToStringConverter<FillStatus>())
             .IsRequired();
 
+        builder.Property(x => x.CreatedDate).IsRequired();
+
         builder
             .HasOne<OrderEntity>(e => e.BuyOrder)
             .WithMany(e => e.BuyFills)
@@ -34,5 +36,19 @@ public class OrderFillEntityConfig : IEntityTypeConfiguration<OrderFillEntity>
             .OnDelete(DeleteBehavior.Restrict)
             .IsRequired();
 
-    }
+		builder
+	        .HasMany<StockTransactionEntity>(e => e.StockTransactions)
+	        .WithOne(e => e.Fill)
+	        .HasForeignKey(e => e.FillId)
+	        .OnDelete(DeleteBehavior.Restrict)
+	        .IsRequired();
+
+		builder
+	        .HasMany<BalanceTransactionEntity>(e => e.BalanceTransactions)
+	        .WithOne(e => e.Fill)
+	        .HasForeignKey(e => e.FillId)
+	        .OnDelete(DeleteBehavior.Restrict)
+	        .IsRequired();
+
+	}
 }

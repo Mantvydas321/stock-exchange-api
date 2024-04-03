@@ -25,5 +25,12 @@ public class StockEntityConfig : IEntityTypeConfiguration<StockEntity>
             .HasForeignKey(e => e.Ticker)
             .OnDelete(DeleteBehavior.Restrict)
             .IsRequired();
-    }
+
+		builder
+	        .HasMany<StockTransactionEntity>(e => e.StockTransactions)
+	        .WithOne(e => e.Stock)
+	        .HasForeignKey(e => e.Ticker)
+	        .OnDelete(DeleteBehavior.Restrict)
+	        .IsRequired();
+	}
 }

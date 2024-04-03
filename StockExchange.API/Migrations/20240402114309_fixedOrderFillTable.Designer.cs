@@ -12,8 +12,8 @@ using StockExchange.API.Database;
 namespace StockExchange.API.Migrations
 {
     [DbContext(typeof(DatabaseContext))]
-    [Migration("20240322084954_init")]
-    partial class init
+    [Migration("20240402114309_fixedOrderFillTable")]
+    partial class fixedOrderFillTable
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -24,6 +24,42 @@ namespace StockExchange.API.Migrations
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
+
+            modelBuilder.Entity("StockExchange.API.Database.BalanceTransactionEntity", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid?>("FillId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("FromUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("ToUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FillId");
+
+                    b.HasIndex("FromUserId");
+
+                    b.HasIndex("ToUserId");
+
+                    b.ToTable("BalanceTransactions");
+                });
 
             modelBuilder.Entity("StockExchange.API.Database.OrderEntity", b =>
                 {
@@ -81,6 +117,9 @@ namespace StockExchange.API.Migrations
                     b.Property<Guid>("BuyOrderId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
                     b.Property<decimal>("Price")
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
@@ -136,6 +175,47 @@ namespace StockExchange.API.Migrations
                     b.ToTable("StockInventory");
                 });
 
+            modelBuilder.Entity("StockExchange.API.Database.StockTransactionEntity", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid?>("FillId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("FromUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Ticker")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<Guid?>("ToUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Volume")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FillId");
+
+                    b.HasIndex("FromUserId");
+
+                    b.HasIndex("Ticker");
+
+                    b.HasIndex("ToUserId");
+
+                    b.ToTable("StockTransactions");
+                });
+
             modelBuilder.Entity("StockExchange.API.Database.UserEntity", b =>
                 {
                     b.Property<Guid>("Id")
@@ -163,6 +243,31 @@ namespace StockExchange.API.Migrations
                         .IsUnique();
 
                     b.ToTable("Users");
+                });
+
+            modelBuilder.Entity("StockExchange.API.Database.BalanceTransactionEntity", b =>
+                {
+                    b.HasOne("StockExchange.API.Database.OrderFillEntity", "Fill")
+                        .WithMany("BalanceTransactions")
+                        .HasForeignKey("FillId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("StockExchange.API.Database.UserEntity", "FromUser")
+                        .WithMany("FromBalanceTransactions")
+                        .HasForeignKey("FromUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("StockExchange.API.Database.UserEntity", "ToUser")
+                        .WithMany("ToBalanceTransactions")
+                        .HasForeignKey("ToUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Fill");
+
+                    b.Navigation("FromUser");
+
+                    b.Navigation("ToUser");
                 });
 
             modelBuilder.Entity("StockExchange.API.Database.OrderEntity", b =>
@@ -222,6 +327,38 @@ namespace StockExchange.API.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("StockExchange.API.Database.StockTransactionEntity", b =>
+                {
+                    b.HasOne("StockExchange.API.Database.OrderFillEntity", "Fill")
+                        .WithMany("StockTransactions")
+                        .HasForeignKey("FillId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("StockExchange.API.Database.UserEntity", "FromUser")
+                        .WithMany("FromStockTransactions")
+                        .HasForeignKey("FromUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("StockExchange.API.Database.StockEntity", "Stock")
+                        .WithMany("StockTransactions")
+                        .HasForeignKey("Ticker")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("StockExchange.API.Database.UserEntity", "ToUser")
+                        .WithMany("ToStockTransactions")
+                        .HasForeignKey("ToUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Fill");
+
+                    b.Navigation("FromUser");
+
+                    b.Navigation("Stock");
+
+                    b.Navigation("ToUser");
+                });
+
             modelBuilder.Entity("StockExchange.API.Database.OrderEntity", b =>
                 {
                     b.Navigation("BuyFills");
@@ -229,16 +366,33 @@ namespace StockExchange.API.Migrations
                     b.Navigation("SellFills");
                 });
 
+            modelBuilder.Entity("StockExchange.API.Database.OrderFillEntity", b =>
+                {
+                    b.Navigation("BalanceTransactions");
+
+                    b.Navigation("StockTransactions");
+                });
+
             modelBuilder.Entity("StockExchange.API.Database.StockEntity", b =>
                 {
                     b.Navigation("Orders");
 
                     b.Navigation("StockInventory");
+
+                    b.Navigation("StockTransactions");
                 });
 
             modelBuilder.Entity("StockExchange.API.Database.UserEntity", b =>
                 {
+                    b.Navigation("FromBalanceTransactions");
+
+                    b.Navigation("FromStockTransactions");
+
                     b.Navigation("OrderHistory");
+
+                    b.Navigation("ToBalanceTransactions");
+
+                    b.Navigation("ToStockTransactions");
 
                     b.Navigation("stockInventories");
                 });

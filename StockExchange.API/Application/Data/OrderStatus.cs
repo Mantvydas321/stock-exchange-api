@@ -5,5 +5,6 @@ public enum OrderStatus
     Filled,
     Unfilled,
     PartiallyFilled,
-    Cancelled
+    Cancelled,
+    Expired
 }

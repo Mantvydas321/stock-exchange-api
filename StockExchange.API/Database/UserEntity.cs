@@ -7,6 +7,16 @@ public class UserEntity
     public string Email { get; set; }
     public decimal Balance { get; set; }
     public string APIkey { get; set; }
+    
     public List<StockInventoryEntity> stockInventories { get; set; } = new();
+    
     public List<OrderEntity> OrderHistory { get; set; } = new();
+    
+    public List<StockTransactionEntity> FromStockTransactions { get; set; } = new();
+
+    public List<StockTransactionEntity> ToStockTransactions { get; set; } = new();
+
+    public List<BalanceTransactionEntity> FromBalanceTransactions { get; set; } = new();
+
+    public List<BalanceTransactionEntity> ToBalanceTransactions { get; set; } = new();
 }

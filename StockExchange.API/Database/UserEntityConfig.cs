@@ -30,5 +30,29 @@ public class UserEntityConfig : IEntityTypeConfiguration<UserEntity>
             .HasForeignKey(e => e.UserId)
             .OnDelete(DeleteBehavior.Restrict)
             .IsRequired();
-    }
+
+        builder
+            .HasMany<StockTransactionEntity>(e => e.ToStockTransactions)
+            .WithOne(e => e.ToUser)
+            .HasForeignKey(e => e.ToUserId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder
+            .HasMany<StockTransactionEntity>(e => e.FromStockTransactions)
+            .WithOne(e => e.FromUser)
+            .HasForeignKey(e => e.FromUserId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+		builder
+	        .HasMany<BalanceTransactionEntity>(e => e.FromBalanceTransactions)
+	        .WithOne(e => e.FromUser)
+	        .HasForeignKey(e => e.FromUserId)
+	        .OnDelete(DeleteBehavior.Restrict);
+
+		builder
+			.HasMany<BalanceTransactionEntity>(e => e.ToBalanceTransactions)
+			.WithOne(e => e.ToUser)
+	        .HasForeignKey(e => e.ToUserId)
+	        .OnDelete(DeleteBehavior.Restrict);
+	}
 }

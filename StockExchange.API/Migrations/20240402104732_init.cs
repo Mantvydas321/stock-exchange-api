@@ -124,6 +124,98 @@ namespace StockExchange.API.Migrations
                         onDelete: ReferentialAction.Restrict);
                 });
 
+            migrationBuilder.CreateTable(
+                name: "BalanceTransactions",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    Type = table.Column<int>(type: "int", nullable: false),
+                    FromUserId = table.Column<Guid>(type: "uniqueidentifier", nullable: true),
+                    ToUserId = table.Column<Guid>(type: "uniqueidentifier", nullable: true),
+                    FillId = table.Column<Guid>(type: "uniqueidentifier", nullable: true),
+                    Amount = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: false),
+                    CreatedDate = table.Column<DateTime>(type: "datetime2", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_BalanceTransactions", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_BalanceTransactions_OrderFills_FillId",
+                        column: x => x.FillId,
+                        principalTable: "OrderFills",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_BalanceTransactions_Users_FromUserId",
+                        column: x => x.FromUserId,
+                        principalTable: "Users",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_BalanceTransactions_Users_ToUserId",
+                        column: x => x.ToUserId,
+                        principalTable: "Users",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "StockTransactions",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    Type = table.Column<int>(type: "int", nullable: false),
+                    Ticker = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    FromUserId = table.Column<Guid>(type: "uniqueidentifier", nullable: true),
+                    ToUserId = table.Column<Guid>(type: "uniqueidentifier", nullable: true),
+                    FillId = table.Column<Guid>(type: "uniqueidentifier", nullable: true),
+                    Volume = table.Column<int>(type: "int", nullable: false),
+                    CreatedDate = table.Column<DateTime>(type: "datetime2", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_StockTransactions", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_StockTransactions_OrderFills_FillId",
+                        column: x => x.FillId,
+                        principalTable: "OrderFills",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_StockTransactions_Stocks_Ticker",
+                        column: x => x.Ticker,
+                        principalTable: "Stocks",
+                        principalColumn: "Ticker",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_StockTransactions_Users_FromUserId",
+                        column: x => x.FromUserId,
+                        principalTable: "Users",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_StockTransactions_Users_ToUserId",
+                        column: x => x.ToUserId,
+                        principalTable: "Users",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_BalanceTransactions_FillId",
+                table: "BalanceTransactions",
+                column: "FillId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_BalanceTransactions_FromUserId",
+                table: "BalanceTransactions",
+                column: "FromUserId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_BalanceTransactions_ToUserId",
+                table: "BalanceTransactions",
+                column: "ToUserId");
+
             migrationBuilder.CreateIndex(
                 name: "IX_OrderFills_BuyOrderId",
                 table: "OrderFills",
@@ -150,6 +242,26 @@ namespace StockExchange.API.Migrations
                 column: "Ticker");
 
             migrationBuilder.CreateIndex(
+                name: "IX_StockTransactions_FillId",
+                table: "StockTransactions",
+                column: "FillId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_StockTransactions_FromUserId",
+                table: "StockTransactions",
+                column: "FromUserId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_StockTransactions_Ticker",
+                table: "StockTransactions",
+                column: "Ticker");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_StockTransactions_ToUserId",
+                table: "StockTransactions",
+                column: "ToUserId");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_Users_APIkey",
                 table: "Users",
                 column: "APIkey",
@@ -160,10 +272,16 @@ namespace StockExchange.API.Migrations
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropTable(
-                name: "OrderFills");
+                name: "BalanceTransactions");
 
             migrationBuilder.DropTable(
                 name: "StockInventory");
+
+            migrationBuilder.DropTable(
+                name: "StockTransactions");
+
+            migrationBuilder.DropTable(
+                name: "OrderFills");
 
             migrationBuilder.DropTable(
                 name: "Orders");

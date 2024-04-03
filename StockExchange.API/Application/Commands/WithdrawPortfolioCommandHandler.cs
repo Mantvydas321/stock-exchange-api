@@ -1,5 +1,6 @@
 ﻿using MediatR;
 using Microsoft.EntityFrameworkCore;
+using StockExchange.API.Application.Data;
 using StockExchange.API.Application.Exceptions;
 using StockExchange.API.Database;
 using StockExchange.API.Services;
@@ -41,7 +42,18 @@ public class WithdrawPortfolioCommandHandler : IRequestHandler<WithdrawPortfolio
         }
         stockInventory.Count -= request.Count;
 
-        await _database.SaveChangesAsync(cancellationToken);
+		var transactionId = Guid.NewGuid();
+		var entity = new StockTransactionEntity
+		{
+			Id = transactionId,
+			Type = TransactionType.Withdraw,
+			Ticker = request.Ticker,
+			Volume = request.Count,
+			CreatedDate = DateTime.UtcNow,
+		};
+		_database.StockTransactions.Add(entity);
+
+		await _database.SaveChangesAsync(cancellationToken);
     }
 }
 

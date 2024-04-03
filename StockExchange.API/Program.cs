@@ -24,12 +24,16 @@ builder.Services.AddControllers();
 
 // Add services
 builder.Services.AddTransient<IUserService, UserService>();
+builder.Services.AddTransient<IExpireService, ExpireService>();
 builder.Services.AddTransient<IFulfilmentService, FulfilmentService>();
+builder.Services.AddTransient<ISettlementService, SettlementService>();
 builder.Services.AddTransient<IStockService, StockService>();
 builder.Services.AddHttpContextAccessor();
 
 // Add background task
+builder.Services.AddHostedService<ExpireTask>();
 builder.Services.AddHostedService<FulfilmentTask>();
+builder.Services.AddHostedService<SettlementTask>();
 
 // Add authentication
 builder.Services
