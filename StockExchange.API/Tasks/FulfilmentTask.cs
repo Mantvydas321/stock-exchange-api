@@ -16,21 +16,21 @@ public class FulfilmentTask : BackgroundService
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         await Task.Delay(TimeSpan.FromSeconds(5), stoppingToken);
-        _logger.LogInformation("Task is starting");
+        _logger.LogInformation(" FulfilmentTask is starting");
         
         while (!stoppingToken.IsCancellationRequested)
         {
             try
             {
-                _logger.LogInformation("Task is running");
+                _logger.LogInformation("FulfilmentTask is running");
                 await DoWork();
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error while running Task");
+                _logger.LogError(ex, "Error while running FulfilmentTask");
             }
 
-            _logger.LogInformation("Task is done, waiting for 1 minute");
+            _logger.LogInformation("FulfilmentTask is done, waiting for 1 minute");
             await Task.Delay(TimeSpan.FromMinutes(1), stoppingToken);
         }
     }

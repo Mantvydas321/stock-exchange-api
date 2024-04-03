@@ -1,5 +1,6 @@
 ﻿using MediatR;
 using Microsoft.EntityFrameworkCore;
+using StockExchange.API.Application.Data;
 using StockExchange.API.Application.Exceptions;
 using StockExchange.API.Database;
 using StockExchange.API.Services;
@@ -40,6 +41,16 @@ public class WithdrawFundsCommandHandler : IRequestHandler<WithdrawFundsCommand>
 			throw new WrongFundWithdrawAmountException();
 		}
 
-        await _database.SaveChangesAsync(cancellationToken);
+		var transactionId = Guid.NewGuid();
+		var entity = new BalanceTransactionEntity
+		{
+			Id = transactionId,
+			Type = TransactionType.Withdraw,
+			Amount = request.Balance,
+			CreatedDate = DateTime.UtcNow,
+		};
+		_database.BalanceTransactions.Add(entity);
+
+		await _database.SaveChangesAsync(cancellationToken);
     }
 }

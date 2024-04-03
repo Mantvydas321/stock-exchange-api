@@ -3,7 +3,7 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.9.34607.119
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "StockExchange.API", "StockExchange.API\StockExchange.API.csproj", "{C9480E51-DA1A-44D1-BC30-8BA2B6847F72}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "StockExchange.API", "StockExchange.API\StockExchange.API.csproj", "{C9480E51-DA1A-44D1-BC30-8BA2B6847F72}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

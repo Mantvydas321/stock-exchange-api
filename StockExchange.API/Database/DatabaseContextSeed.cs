@@ -56,8 +56,9 @@ public class DatabaseContextSeed
 
         _context.Users.Add(new UserEntity() { Id = Guid.Parse("d2cfab4f-d3ea-45db-83ab-ca38f60c18fa"), Name = "Mantvydas", Email = "email@test.com", APIkey = "HBISIgaYSnNZfGOAPXNmPfzIrEhyajMP" });
         _context.Users.Add(new UserEntity() { Id = Guid.Parse("ac51e04a-266a-41a5-bc1a-d01d3cc18358"), Name = "Mantvydas rek", Email = "testemail@test.com", APIkey = "IBxoLOWUNskVeHzKwmQbVNfMkaGKucwz" });
+		_context.Users.Add(new UserEntity() { Id = Guid.Parse("4c282fdb-f7a1-4d08-8a4e-88f4c8a162dd"), Name = "Trading Bot", Email = "test@test.com", APIkey = "ZfNbwdbSSgKYtTuGIUrxlOyPWTyMHsTC" });
 
-        await _context.SaveChangesAsync();
+		await _context.SaveChangesAsync();
     }
 
 

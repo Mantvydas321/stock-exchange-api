@@ -40,6 +40,7 @@ public class FulfilmentService : IFulfilmentService
             Volume = fillVolume,
             Price = buyOrder.Price,
             Status = FillStatus.NotSettled,
+            CreatedDate = DateTime.UtcNow,
         };
         _database.OrderFills.Add(fill);
 

@@ -1,5 +1,6 @@
 ﻿using MediatR;
 using Microsoft.EntityFrameworkCore;
+using StockExchange.API.Application.Data;
 using StockExchange.API.Application.Exceptions;
 using StockExchange.API.Database;
 using StockExchange.API.Services;
@@ -46,6 +47,17 @@ public class DepositPortfolioCommandHandler : IRequestHandler<DepositPortfolioCo
             throw new WrongPortfolioDepositAmountException();
         }
 
-        await _database.SaveChangesAsync(cancellationToken);
+        var transactionId = Guid.NewGuid();
+        var stockTransactionEntity = new StockTransactionEntity
+        {
+            Id = transactionId,
+			Type = TransactionType.Deposit,
+            Ticker = request.Ticker,
+			Volume = request.Count,
+			CreatedDate = DateTime.UtcNow,
+		};
+		_database.StockTransactions.Add(stockTransactionEntity);
+
+		await _database.SaveChangesAsync(cancellationToken);
     }
 }
