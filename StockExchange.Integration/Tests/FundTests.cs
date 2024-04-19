@@ -1,32 +1,34 @@
 ﻿using System.Net.Http.Json;
+using System.Security.Cryptography;
 using Azure;
 using Microsoft.Extensions.DependencyInjection;
 using StockExchange.API.Application.Commands;
 using StockExchange.API.Application.Data;
 using StockExchange.API.Database;
 using StockExchange.Integration.Fixtures;
+using StockExchange.Integration.Utils;
 
 namespace StockExchange.Integration.Tests;
 
 [Collection("WebHost")]
-public class FundsTests: IClassFixture<SeedUserFixture>
+public class FundsTests : IDisposable
 {
 	private readonly WebHostFixture _webHostFixture;
-	private readonly SeedUserFixture _seedUserFixture;
 
-
-	public FundsTests(WebHostFixture webHostFixture, SeedUserFixture seedUserFixture)
+	private readonly string _apiKey = ApiKeyGenerator.Generate();
+	private readonly Guid _userId = Guid.NewGuid();
+	
+	public FundsTests(WebHostFixture webHostFixture)
 	{
 		_webHostFixture = webHostFixture;
-		_seedUserFixture = seedUserFixture;
-		ResetBalance();
+		Seed();
 	}
 
 	[Fact]
 	public async Task TestFundData()
 	{
 		// Arrange 
-		using var http = _seedUserFixture.HttpClient();
+		using var http = _webHostFixture.HttpClient(_apiKey);
 
 		// Act
 		var funds = await http.GetFromJsonAsync<FundData>("api/v1/funds");
@@ -41,7 +43,7 @@ public class FundsTests: IClassFixture<SeedUserFixture>
 	public async Task TestFundDeposit()
 	{
 		// Arrange 
-		using var http = _seedUserFixture.HttpClient();
+		using var http = _webHostFixture.HttpClient(_apiKey);
 		DepositFundsCommand command = new DepositFundsCommand();
 		command.Balance = 500m;
 
@@ -52,7 +54,7 @@ public class FundsTests: IClassFixture<SeedUserFixture>
 		// Assert
 		using var scope = _webHostFixture.Host.Services.CreateScope();
 		var context = scope.ServiceProvider.GetRequiredService<DatabaseContext>();
-		UserEntity user = context.Users.First(e => e.APIkey == _seedUserFixture.ApiKey)!;
+		UserEntity user = context.Users.First(e => e.APIkey == _apiKey)!;
 
 		Assert.Equal(1500m, user.Balance);
 	}
@@ -61,7 +63,7 @@ public class FundsTests: IClassFixture<SeedUserFixture>
 	public async Task TestFundsWithdraw()
 	{
 		// Arrange 
-		using var http = _seedUserFixture.HttpClient();
+		using var http = _webHostFixture.HttpClient(_apiKey);
 		WithdrawFundsCommand command = new WithdrawFundsCommand();
 		command.Balance = 500m;
 
@@ -73,18 +75,33 @@ public class FundsTests: IClassFixture<SeedUserFixture>
 		// Assert
 		using var scope = _webHostFixture.Host.Services.CreateScope();
 		var context = scope.ServiceProvider.GetRequiredService<DatabaseContext>();
-		UserEntity user = context.Users.First(e => e.APIkey == _seedUserFixture.ApiKey)!;
+		UserEntity user = context.Users.First(e => e.APIkey == _apiKey)!;
 
 		Assert.Equal(500m, user.Balance);
 	}
 
-	private void ResetBalance() {
-
+	public void Dispose()
+	{
 		using var scope = _webHostFixture.Host.Services.CreateScope();
 		var context = scope.ServiceProvider.GetRequiredService<DatabaseContext>();
-		UserEntity user = context.Users.First(e => e.APIkey == _seedUserFixture.ApiKey)!;
-		user.Balance = 1000m;
+		context.BalanceTransactions.RemoveRange(context.BalanceTransactions);
+		context.Users.RemoveRange(context.Users);
 		context.SaveChanges();
 	}
-
+	
+	private void Seed()
+	{
+		using var scope = _webHostFixture.Host.Services.CreateScope();
+		var context = scope.ServiceProvider.GetRequiredService<DatabaseContext>();
+		var user = new UserEntity()
+		{
+			Id = _userId,
+			Name = "Test User",
+			Email = "example@example.com",
+			Balance = 1000,
+			APIkey = _apiKey
+		};
+		context.Users.Add(user);
+		context.SaveChanges();
+	}
 }

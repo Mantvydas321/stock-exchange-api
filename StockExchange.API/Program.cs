@@ -82,6 +82,8 @@ public class Program
         });
 
         var app = builder.Build();
+        
+        app.UseRequestLocalization("en-US");
 
         // Migrate and seed database
         await DatabaseContextSeed.SeedAsync(app.Services);

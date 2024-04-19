@@ -3,108 +3,146 @@ using StockExchange.API.Application.Data;
 using StockExchange.API.Database;
 using StockExchange.Integration.Fixtures;
 using StockExchange.Integration.Utils;
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Net.Http.Json;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace StockExchange.Integration.Tests;
 
 [Collection("WebHost")]
-public class StockTests : IClassFixture<SeedStockFixture>
+public class StockTests : IDisposable
 {
-	private readonly WebHostFixture _webHostFixture;
-	private readonly SeedStockFixture _seedStockFixture;
+    private readonly WebHostFixture _webHostFixture;
 
-	public StockTests(WebHostFixture webHostFixture, SeedStockFixture seedStockFixture)
-	{
-		_webHostFixture = webHostFixture;
-		_seedStockFixture = seedStockFixture;
-	}
+    private readonly string _ticker = "EQNR";
+    private readonly Guid _userId = Guid.NewGuid();
+    private readonly string _apiKey = ApiKeyGenerator.Generate();
 
-	[Fact]
-	public async Task TestStockListData()
-	{
-		// Arrange 
-		using var http = _seedStockFixture.HttpClient();
+    public StockTests(WebHostFixture webHostFixture)
+    {
+        _webHostFixture = webHostFixture;
+        Seed();
+    }
 
-		// Act
-		var response = await http.GetFromJsonAsync<List<StockData>>("api/v1/stocks");
+    [Fact]
+    public async Task TestStockListData()
+    {
+        // Arrange 
+        using var http = _webHostFixture.HttpClient(_apiKey);
 
-		// Assert
-		using var scope = _webHostFixture.Host.Services.CreateScope();
-		var context = scope.ServiceProvider.GetRequiredService<DatabaseContext>();
+        // Act
+        var response = await http.GetFromJsonAsync<List<StockData>>("api/v1/stocks");
 
-		List<StockEntity> expectedStocks = context.Stocks.Where(e => e.Ticker == _seedStockFixture.Ticker).ToList()!;
+        // Assert
+        using var scope = _webHostFixture.Host.Services.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<DatabaseContext>();
 
-		List<StockData> result = new List<StockData>();
-		foreach (StockEntity stock in expectedStocks)
-		{
-			StockData data = new StockData()
-			{
-				Name = stock.Name,
-				Ticker = stock.Ticker,
-			};
-			result.Add(data);
-		}
+        List<StockEntity> expectedStocks = context.Stocks.Where(e => e.Ticker == _ticker).ToList()!;
 
-		Assert.NotNull(response);
-		Assert.Equal(result, response);
-	}
+        List<StockData> result = new List<StockData>();
+        foreach (StockEntity stock in expectedStocks)
+        {
+            StockData data = new StockData()
+            {
+                Name = stock.Name,
+                Ticker = stock.Ticker,
+            };
+            result.Add(data);
+        }
 
-	[Fact]
-	public async Task TestStockData()
-	{
-		// Arrange 
-		using var http = _seedStockFixture.HttpClient();
+        Assert.NotNull(response);
+        Assert.Equal(result, response);
+    }
 
-		// Act
-		var response = await http.GetFromJsonAsync<StockData>($"api/v1/stocks/{_seedStockFixture.Ticker}", JsonConfig.jsonSerializerOptions());
-		// Assert
-		using var scope = _webHostFixture.Host.Services.CreateScope();
-		var context = scope.ServiceProvider.GetRequiredService<DatabaseContext>();
+    [Fact]
+    public async Task TestStockData()
+    {
+        // Arrange 
+        using var http = _webHostFixture.HttpClient(_apiKey);
 
-		StockEntity expectedStock = context.Stocks.First(e => e.Ticker == response.Ticker)!;
-		Assert.Equal(expectedStock.Ticker, response.Ticker);
-		Assert.Equal(expectedStock.Name, response.Name);
-	}
+        // Act
+        var response = await http.GetFromJsonAsync<StockData>($"api/v1/stocks/{_ticker}", JsonConfig.jsonSerializerOptions());
+        // Assert
+        using var scope = _webHostFixture.Host.Services.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<DatabaseContext>();
 
-	[Fact]
-	public async Task TestOrderBookData()
-	{
-		// Arrange 
-		using var http = _seedStockFixture.HttpClient();
+        StockEntity expectedStock = context.Stocks.First(e => e.Ticker == response.Ticker)!;
+        Assert.Equal(expectedStock.Ticker, response.Ticker);
+        Assert.Equal(expectedStock.Name, response.Name);
+    }
 
-		// Act
-		var response = await http.GetFromJsonAsync<List<OrderData>>($"api/v1/stocks/{_seedStockFixture.Ticker}/orders", JsonConfig.jsonSerializerOptions());
+    [Fact]
+    public async Task TestOrderBookData()
+    {
+        // Arrange 
+        using var http = _webHostFixture.HttpClient(_apiKey);
 
-		// Assert
-		using var scope = _webHostFixture.Host.Services.CreateScope();
-		var context = scope.ServiceProvider.GetRequiredService<DatabaseContext>();
+        // Act
+        var response = await http.GetFromJsonAsync<List<OrderData>>($"api/v1/stocks/{_ticker}/orders", JsonConfig.jsonSerializerOptions());
 
-		List<OrderEntity> expectedOrder = context.Orders.Where(e => e.Ticker == _seedStockFixture.Ticker).ToList()!;
+        // Assert
+        using var scope = _webHostFixture.Host.Services.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<DatabaseContext>();
 
-		List<OrderData> result = new List<OrderData>();
-		foreach (OrderEntity order in expectedOrder)
-		{
-			OrderData data = new OrderData()
-			{
-				Id = order.Id,
-				VolumeRemaining = order.VolumeRemaining,
-				VolumeRequested = order.VolumeRequested,
-				Price = order.Price,
-				Expiration = order.Expiration,
-				Ticker = order.Ticker,
-				CreatedDate = order.CreatedDate,
-				ModifiedDate = order.ModifiedDate,
-				Status = order.Status,
-				OrderType = order.OrderType,
-			};
-			result.Add(data);
-		}
-		Assert.NotNull(response);
-		Assert.Equal(result, response);
-	}
+        List<OrderEntity> expectedOrder = context.Orders.Where(e => e.Ticker == _ticker).ToList()!;
+
+        List<OrderData> result = new List<OrderData>();
+        foreach (OrderEntity order in expectedOrder)
+        {
+            OrderData data = new OrderData()
+            {
+                Id = order.Id,
+                VolumeRemaining = order.VolumeRemaining,
+                VolumeRequested = order.VolumeRequested,
+                Price = order.Price,
+                Expiration = order.Expiration,
+                Ticker = order.Ticker,
+                CreatedDate = order.CreatedDate,
+                ModifiedDate = order.ModifiedDate,
+                Status = order.Status,
+                OrderType = order.OrderType,
+            };
+            result.Add(data);
+        }
+
+        Assert.NotNull(response);
+        Assert.Equal(result, response);
+    }
+
+    private void Seed()
+    {
+        using var scope = _webHostFixture.Host.Services.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<DatabaseContext>();
+        var user = new UserEntity()
+        {
+            Id = _userId,
+            Name = "Test User",
+            Email = "example@example.com",
+            Balance = 1000,
+            APIkey = _apiKey
+        };
+        context.Users.Add(user);
+        var stock = new StockEntity()
+        {
+            Ticker = _ticker,
+            Name = "Equinor"
+        };
+        context.Stocks.Add(stock);
+        var stockInventory = new StockInventoryEntity()
+        {
+            Count = 100,
+            Ticker = _ticker,
+            UserId = _userId,
+        };
+        context.StockInventory.Add(stockInventory);
+        context.SaveChanges();
+    }
+
+    public void Dispose()
+    {
+        using var scope = _webHostFixture.Host.Services.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<DatabaseContext>();
+        context.StockInventory.RemoveRange(context.StockInventory);
+        context.Users.RemoveRange(context.Users);
+        context.Stocks.RemoveRange(context.Stocks);
+        context.SaveChanges();
+    }
 }

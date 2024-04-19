@@ -21,10 +21,10 @@ public class WebHostFixture : IDisposable
 {
     private readonly MsSqlContainer _msSqlContainer;
     private readonly WebApplication _host;
-    
+
     public WebApplication Host => _host;
     public MsSqlContainer MsSqlContainer => _msSqlContainer;
-    
+
     public WebHostFixture()
     {
         // Create a new MS SQL Docker Container
@@ -32,7 +32,7 @@ public class WebHostFixture : IDisposable
 
         // Wait for the container to start
         _msSqlContainer.StartAsync().Wait();
-        
+
         // Wait for StockExchange.API web server to start
         var startup = Startup();
         startup.Wait();
@@ -90,18 +90,29 @@ public class WebHostFixture : IDisposable
 
         var app = builder.Build();
 
+        app.UseRequestLocalization("en-US");
+        
         // Migration
         {
             using var scope = app.Services.CreateScope();
             var context = scope.ServiceProvider.GetRequiredService<DatabaseContext>();
-            
+
             await context.Database.MigrateAsync();
         }
-        
+
         app.UseAuthorization();
         app.MapControllers();
         await app.StartAsync();
 
         return app;
+    }
+
+    public HttpClient HttpClient(string apiKey)
+    {
+        var hostUri = new Uri(_host.Urls.First());
+        var http = new HttpClient();
+        http.DefaultRequestHeaders.Add("X-API-KEY", apiKey);
+        http.BaseAddress = hostUri;
+        return http;
     }
 }
