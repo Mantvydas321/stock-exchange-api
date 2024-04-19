@@ -2,37 +2,36 @@
 using StockExchange.API.Application.Data;
 using StockExchange.API.Database;
 
-namespace StockExchange.API.Services
+namespace StockExchange.API.Services;
+
+public class ExpireService : IExpireService
 {
-	public class ExpireService : IExpireService
+	private readonly DatabaseContext _database;
+	private readonly ILogger<ExpireService> _logger;
+
+	public ExpireService(DatabaseContext database, ILogger<ExpireService> logger)
 	{
-		private readonly DatabaseContext _database;
-		private readonly ILogger<ExpireService> _logger;
+		_database = database;
+		_logger = logger;
+	}
 
-		public ExpireService(DatabaseContext database, ILogger<ExpireService> logger)
+	public async Task FindExpiredOrder()
+	{
+		var orders = await _database.Orders
+			.Where(e => e.Status == OrderStatus.Active && e.Expiration < DateTime.UtcNow)
+			.ToListAsync();
+
+		if(orders.Count == 0)
 		{
-			_database = database;
-			_logger = logger;
+			_logger.LogInformation("No expired order found");
 		}
 
-		public async Task FindExpiredOrder()
+		foreach (var order in orders)
 		{
-			var orders = await _database.Orders
-				.Where(e => e.Status == OrderStatus.Active && e.Expiration < DateTime.UtcNow)
-				.ToListAsync();
-
-			if(orders.Count == 0)
-			{
-				_logger.LogInformation("No expired order found");
-			}
-
-			foreach (var order in orders)
-			{
-				order.Status = OrderStatus.Expired;
-				_logger.LogInformation("Status on order {} has been changed to Expired", order.Id);
-			}
-
-			await _database.SaveChangesAsync();
+			order.Status = OrderStatus.Expired;
+			_logger.LogInformation("Status on order {} has been changed to Expired", order.Id);
 		}
+
+		await _database.SaveChangesAsync();
 	}
 }
