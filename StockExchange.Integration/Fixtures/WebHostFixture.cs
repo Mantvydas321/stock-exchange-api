@@ -1,5 +1,6 @@
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -42,7 +43,7 @@ public class WebHostFixture : IDisposable
     {
         _host.StopAsync().Wait();
     }
-    
+
     private async Task<WebApplication> Startup()
     {
         var builder = WebApplication.CreateBuilder();
@@ -82,6 +83,8 @@ public class WebHostFixture : IDisposable
         {
             options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
         });
+
+        builder.WebHost.UseUrls("http://localhost:5328");
 
         // skip swagger
 
